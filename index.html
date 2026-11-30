@@ -184,19 +184,20 @@
         <thead>
           <tr>
             <th style="width:4%">STT</th>
-            <th style="width:7%">Lớp</th>
-            <th style="width:9%">Cờ đỏ<br><small style="font-weight:400;">(Tối đa 80)</small></th>
-            <th style="width:9%">Học tập<br><small style="font-weight:400;">(Tối đa 20)</small></th>
-            <th style="width:8%">Điểm cộng<br><small style="font-weight:400;">(Đoàn trường)</small></th>
-            <th style="width:8%">Điểm trừ<br><small style="font-weight:400;">(Đoàn trường)</small></th>
-            <th style="width:9%">Tổng điểm<br><small style="font-weight:400;">(CĐ+HT+C+T)</small></th>
-            <th style="width:7%">Xếp hạng</th>
-            <th style="width:13%">Nhóm xếp hạng</th>
-            <th style="width:26%; text-align:left;">Ghi chú cộng / trừ<br><small style="font-weight:400;">(Chi tiết lỗi & thành tích tuần)</small></th>
+            <th style="width:6%">Lớp</th>
+            <th style="width:8%">Cờ đỏ<br><small style="font-weight:400;">(Tối đa 80)</small></th>
+            <th style="width:8%">Học tập<br><small style="font-weight:400;">(Tối đa 20)</small></th>
+            <th style="width:7%">Điểm cộng<br><small style="font-weight:400;">(Đoàn trường)</small></th>
+            <th style="width:7%">Điểm trừ<br><small style="font-weight:400;">(Đoàn trường)</small></th>
+            <th style="width:8%">Tổng điểm<br><small style="font-weight:400;">(CĐ+HT+C+T)</small></th>
+            <th style="width:6%">Xếp hạng</th>
+            <th style="width:12%">Nhóm xếp hạng</th>
+            <th style="width:12%">Thời gian nộp CĐ<br><small style="font-weight:400;">(Dấu hệ thống)</small></th>
+            <th style="width:22%; text-align:left;">Ghi chú cộng / trừ<br><small style="font-weight:400;">(Chi tiết lỗi & thành tích tuần)</small></th>
           </tr>
         </thead>
         <tbody id="tbodyRank">
-          <tr><td colspan="10" style="padding:24px; color:#64748b;">Đang tải dữ liệu...</td></tr>
+          <tr><td colspan="11" style="padding:24px; color:#64748b;">Đang tải dữ liệu...</td></tr>
         </tbody>
       </table>
     </div>
@@ -998,6 +999,41 @@
     return { code: "TB", label: "Đạt", short: "Đạt", rowCls: "", badgeCls: "b-tb", hex: "FFFFFF" };
   }
 
+  function getRedFlagSubmitTimeInfo(tuan, lop, cLogs) {
+    const w = Number(tuan);
+    const cls = String(lop || "").trim().toUpperCase();
+    const logs = cLogs || [];
+    const cdLogs = logs.filter(l => l.nguon === "Cờ đỏ");
+    const lateLogs = logs.filter(l =>
+      (l.nguon === "Điểm trừ" || l.nguon === "Không báo điểm") &&
+      (String(l.noiDung || "").toLowerCase().includes("nộp muộn") || String(l.noiDung || "").toLowerCase().includes("không báo điểm"))
+    );
+
+    let stamp = getLocalSubmitStamp(w, cls, "CD");
+    if (!stamp) {
+      for (const item of [...cdLogs, ...lateLogs]) {
+        const m = String(item.noiDung || "").match(/\[Gửi lúc\s+([^\]]+)\]/i);
+        if (m && m[1]) {
+          stamp = m[1].trim();
+          break;
+        }
+      }
+    }
+    if (!stamp && cdLogs.length) {
+      const ng = String(cdLogs[0].ngayGhi || "").trim();
+      if (ng) stamp = ng;
+    }
+
+    const isLate = lateLogs.length > 0 || cdLogs.some(l => String(l.noiDung || "").toLowerCase().includes("nộp muộn"));
+    const isKhongBao = logs.some(l => l.nguon === "Không báo điểm");
+    return {
+      stamp,
+      isLate,
+      isKhongBao,
+      hasCd: cdLogs.length > 0
+    };
+  }
+
   function renderRankTable() {
     const tuan = Number(document.getElementById('selWeek').value || getDefaultReportWeek());
     const khoi = document.getElementById('selKhoi').value;
@@ -1020,6 +1056,7 @@
       const diemTruSigned = diemTruVal > 0 ? -diemTruVal : 0;
 
       const tong = Number((diemCoDo + diemHocTap + diemCong + diemTruSigned).toFixed(2));
+      const cdTimeInfo = getRedFlagSubmitTimeInfo(tuan, lop, cLogs);
 
       return {
         stt: i + 1,
@@ -1031,6 +1068,7 @@
         diemTruSigned,
         tong,
         isKhongBao,
+        cdTimeInfo,
         logs: cLogs
       };
     });
@@ -1088,6 +1126,19 @@
           }).join("")
         : `<span style="color:#94a3b8; font-size:12px;">—</span>`;
 
+      const tInfo = r.cdTimeInfo || {};
+      let timeCellHtml = `<span style="color:#94a3b8; font-size:12px;">Chưa nộp</span>`;
+      if (tInfo.isKhongBao && !tInfo.stamp) {
+        timeCellHtml = `<span style="color:#b91c1c; font-weight:700; font-size:12px;">⛔ Không báo</span>`;
+      } else if (tInfo.stamp) {
+        const badgeLate = tInfo.isLate
+          ? `<div style="color:#b91c1c; font-weight:800; font-size:11px; margin-top:2px;">⚠️ Nộp muộn (-1đ)</div>`
+          : `<div style="color:#15803d; font-weight:700; font-size:11px; margin-top:2px;">✓ Đúng hạn</div>`;
+        timeCellHtml = `<div style="font-size:12px; font-weight:700; color:#0f172a; white-space:nowrap;">${escHtml(tInfo.stamp)}</div>${badgeLate}`;
+      } else if (r.diemCoDo > 0) {
+        timeCellHtml = `<span style="color:#475569; font-size:12px;">Đã ghi trên sheet</span>`;
+      }
+
       return `
       <tr class="${r.group.rowCls}">
         <td>${r.stt}</td>
@@ -1099,7 +1150,8 @@
         <td style="font-size:15.5px;"><b>${r.tong}</b></td>
         <td><b>${r.rank}</b></td>
         <td><span class="badge-grp ${r.group.badgeCls}">${r.group.label}</span></td>
-        <td style="text-align:left; min-width:220px; max-width:320px; white-space:normal;">${noteHtml}</td>
+        <td style="min-width:125px; white-space:nowrap;">${timeCellHtml}</td>
+        <td style="text-align:left; min-width:210px; max-width:300px; white-space:normal;">${noteHtml}</td>
       </tr>
     `;
     }).join('');
@@ -1679,13 +1731,17 @@
     };
 
     const tdRows = [
-      ["ĐOÀN THANH NIÊN CỘNG SẢN HỒ CHÍ MINH", "", "", "", "", "", "", "", "", ""],
-      ["ĐOÀN TRƯỜNG THPT YÊN DŨNG SỐ 3", "", "", "", "", "", "", "", "", ""],
-      [`TỔNG HỢP KẾT QUẢ THI ĐUA NĂM HỌC ${STATE.namHoc} - TUẦN ${tuan} (${rangeStr})`, "", "", "", "", "", "", "", "", ""],
-      ["STT", "Lớp", "Điểm cờ đỏ (80)", "Điểm học tập (20)", "Điểm Cộng", "Điểm Trừ", "Tổng điểm", "Xếp TT", "Nhóm xếp hạng", "Hiện tượng chính (Đoàn Trường đánh giá)"]
+      ["ĐOÀN THANH NIÊN CỘNG SẢN HỒ CHÍ MINH", "", "", "", "", "", "", "", "", "", ""],
+      ["ĐOÀN TRƯỜNG THPT YÊN DŨNG SỐ 3", "", "", "", "", "", "", "", "", "", ""],
+      [`TỔNG HỢP KẾT QUẢ THI ĐUA NĂM HỌC ${STATE.namHoc} - TUẦN ${tuan} (${rangeStr})`, "", "", "", "", "", "", "", "", "", ""],
+      ["STT", "Lớp", "Điểm cờ đỏ (80)", "Điểm học tập (20)", "Điểm Cộng", "Điểm Trừ", "Tổng điểm", "Xếp TT", "Nhóm xếp hạng", "Thời gian nộp CĐ", "Hiện tượng chính (Đoàn Trường đánh giá)"]
     ];
 
     RANKED_LIST.forEach((r, idx) => {
+      const tInfo = r.cdTimeInfo || {};
+      const timeStrExcel = tInfo.stamp
+        ? `${tInfo.stamp}${tInfo.isLate ? ' (Muộn)' : ''}`
+        : (tInfo.isKhongBao ? 'Không báo điểm' : (r.diemCoDo > 0 ? 'Đã ghi trên sheet' : 'Chưa nộp'));
       tdRows.push([
         r.stt,
         r.lop,
@@ -1696,33 +1752,34 @@
         r.tong,
         r.rank,
         r.group.short,
+        timeStrExcel,
         idx === 0 ? weekNoteExact : ""
       ]);
     });
 
     const wsTD = XLSX.utils.aoa_to_sheet(tdRows);
     wsTD["!merges"] = [
-      { s: { r: 0, c: 0 }, e: { r: 0, c: 9 } },
-      { s: { r: 1, c: 0 }, e: { r: 1, c: 9 } },
-      { s: { r: 2, c: 0 }, e: { r: 2, c: 9 } },
-      { s: { r: 4, c: 9 }, e: { r: 33, c: 9 } }
+      { s: { r: 0, c: 0 }, e: { r: 0, c: 10 } },
+      { s: { r: 1, c: 0 }, e: { r: 1, c: 10 } },
+      { s: { r: 2, c: 0 }, e: { r: 2, c: 10 } },
+      { s: { r: 4, c: 10 }, e: { r: 33, c: 10 } }
     ];
-    wsTD["!cols"] = [{ wch: 6 }, { wch: 9 }, { wch: 16 }, { wch: 17 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 9 }, { wch: 16 }, { wch: 42 }];
+    wsTD["!cols"] = [{ wch: 6 }, { wch: 9 }, { wch: 16 }, { wch: 17 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 9 }, { wch: 16 }, { wch: 22 }, { wch: 42 }];
 
     for (let r = 0; r < tdRows.length; r++) {
       const bgHex = r >= 4 ? RANKED_LIST[r - 4].group.hex : (r === 3 ? "1E293B" : "FFFFFF");
-      for (let c = 0; c < 10; c++) {
+      for (let c = 0; c < 11; c++) {
         const addr = XLSX.utils.encode_cell({ r, c });
         if (!wsTD[addr]) wsTD[addr] = { v: "", t: "s" };
         wsTD[addr].s = {
           font: {
             name: "Times New Roman",
             sz: r <= 2 ? 14 : 13,
-            bold: r <= 3 || c === 1 || c === 6 || (r >= 4 && c !== 9 && RANKED_LIST[r - 4].group.code !== "TB"),
+            bold: r <= 3 || c === 1 || c === 6 || (r >= 4 && c !== 10 && RANKED_LIST[r - 4].group.code !== "TB"),
             color: { rgb: r === 3 ? "FFFFFF" : "000000" }
           },
-          fill: r >= 3 ? { fgColor: { rgb: c === 9 && r >= 4 ? "FFFFFF" : bgHex } } : undefined,
-          alignment: { horizontal: (c === 9 && r >= 4) ? "left" : "center", vertical: (c === 9 && r >= 4) ? "top" : "center", wrapText: true },
+          fill: r >= 3 ? { fgColor: { rgb: c === 10 && r >= 4 ? "FFFFFF" : bgHex } } : undefined,
+          alignment: { horizontal: (c === 10 && r >= 4) ? "left" : "center", vertical: (c === 10 && r >= 4) ? "top" : "center", wrapText: true },
           border: r >= 3 ? border : undefined
         };
       }
