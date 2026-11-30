@@ -214,7 +214,7 @@
         📝 Cổng báo điểm thi đua tuần dành cho cán bộ 30 lớp (<span id="lblReportWeek">Tuần 11</span>)
       </div>
       <div style="font-size:13px; color:#475569; margin-bottom:12px;">
-        Hạn nộp <b>Điểm cờ đỏ (0 – 80đ)</b>: trước <b>23:00 Thứ Bảy</b> hàng tuần (nộp muộn tự động trừ <b>-1đ</b>). <b>Điểm học tập (0 – 20đ)</b> bổ sung khi có kết quả (không trừ muộn). Mỗi mục đã gửi sẽ tự khóa chốt.
+        Hạn nộp <b>Điểm cờ đỏ (0 – 80đ)</b>: trước <b>23:00 Thứ Bảy</b> hàng tuần (nộp muộn tự động trừ <b>-1đ</b>). <b>Điểm học tập (0 – 20đ)</b> vẫn nhập bổ sung được khi có kết quả sau khi khóa sổ cờ đỏ/tuần (không trừ muộn). Mỗi mục đã gửi sẽ tự khóa chốt.
       </div>
       <div id="weekLockedAlert" style="display:none; background:#fef9c3; border:1.5px solid #eab308; color:#854d0e; padding:12px 14px; border-radius:10px; margin-bottom:12px; font-weight:700; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <span id="weekLockedText">🔒 Đã qua 23:00 Thứ Bảy — cột Điểm cờ đỏ đã khóa. Cột Điểm học tập vẫn mở để bổ sung khi có kết quả.</span>
@@ -247,7 +247,7 @@
       </div>
 
       <div id="cbLivePreview" style="background:#f1f5f9; border:1px dashed #94a3b8; border-radius:8px; padding:8px 12px; margin-bottom:12px; font-size:13px; color:#334155;">
-        💡 Từ <b>Tuần 12</b>: nộp <b>Điểm cờ đỏ</b> sau <b>23:00 Thứ Bảy</b> vẫn nhập được nhưng hệ thống tự động trừ <b>-1 điểm</b> (quên/báo điểm muộn); <b>Điểm học tập</b> GVCN/lớp bổ sung khi có kết quả không tính trừ điểm.
+        💡 Từ <b>Tuần 12</b>: nộp <b>Điểm cờ đỏ</b> sau <b>23:00 Thứ Bảy</b> vẫn nhập được nhưng hệ thống tự động trừ <b>-1 điểm</b> (quên/báo điểm muộn); <b>Điểm học tập</b> GVCN/lớp vẫn nhập bổ sung được sau khi khóa sổ tuần và không tính trừ điểm.
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:10px;">
         <button class="btn-primary" id="btnSubmitClassCoDo" onclick="submitClassScores()" style="width:100%; padding:12px;">
@@ -385,15 +385,13 @@
   const MAX_HOCTAP = 20;
   const CACHE_KEY = "yd3_doan_state_cache_v7";
 
-  // Bắt đầu áp dụng tự động trừ điểm nộp muộn điểm cờ đỏ sau 23:00 Thứ Bảy từ Tuần 12 trở đi
-  // (Tuần 11 mới triển khai app nên không trừ điểm nộp muộn).
   function isPastRedFlagSaturday23h(tuan) {
     const w = Number(tuan);
     if (!w || w < 12) return false;
-    const week1Start = new Date(2026, 8, 7, 0, 0, 0, 0); // Thứ Hai 07/09/2026
+    const week1Start = new Date(2026, 8, 7, 0, 0, 0, 0);
     const sat23h = new Date(week1Start.getTime());
-    sat23h.setDate(sat23h.getDate() + (w - 1) * 7 + 5); // Thứ Bảy của tuần w
-    sat23h.setHours(23, 0, 0, 0); // 23:00 Thứ Bảy
+    sat23h.setDate(sat23h.getDate() + (w - 1) * 7 + 5);
+    sat23h.setHours(23, 0, 0, 0);
     return new Date() >= sat23h;
   }
 
@@ -436,17 +434,32 @@
       { pts: 2, label: "Cộng điểm gương người tốt việc tốt (+2đ)" }
     ],
     "Điểm trừ": [
-      { pts: -2, label: "Trừ điểm HS vi phạm An toàn giao thông (-2đ)" },
-      { pts: -3, label: "Trừ điểm HS sử dụng thuốc lá điếu (-3đ)" },
-      { pts: -5, label: "Trừ điểm HS vi phạm thuốc lá điện tử / Đánh nhau (-5đ)" },
-      { pts: -2, label: "Trừ điểm vi phạm mạng xã hội (-2đ)" },
-      { pts: -1, label: "Trừ điểm HS sử dụng điện thoại trong giờ học (-1đ)" },
-      { pts: -2, label: "Trừ điểm không hợp tác với giáo viên, cờ đỏ, xung kích (-2đ)" }
+      { pts: -0.25, label: "Đi xe trong trường (-0.25đ)" },
+      { pts: -0.25, label: "Cờ đỏ đi chấm muộn - xung kích đi làm nhiệm vụ muộn (-0.25đ)" },
+      { pts: -0.25, label: "Đi muộn - Đi sai cổng (-0.25đ)" },
+      { pts: -0.25, label: "Sai đồng phục - mang đồ ăn lên lớp - vệ sinh bẩn (-0.25đ)" },
+      { pts: -0.25, label: "Vi phạm nội quy về thẻ HS (-0.25đ)" },
+      { pts: -0.25, label: "Vi phạm về nội quy sơ vin; quần rách (-0.25đ)" },
+      { pts: -0.25, label: "Vi phạm nội quy về ghế ngồi (sai vị trí/hàng/khoảng cách, ngồi ôm ấp nhau, xuống muộn, bỏ ghế/thất lạc ghế, bị nhắc/tự ý ra ngoài khi tập trung) (-0.25đ)" },
+      { pts: -0.5, label: "Vi phạm nội quy về: Son-tóc-móng-khuyên, bỏ giờ (-0.5đ)" },
+      { pts: -0.5, label: "Xếp xe lộn xộn - Gửi xe ngoài cổng trường (-0.5đ)" },
+      { pts: -0.5, label: "Đi giày, dép sai quy định (-0.5đ)" },
+      { pts: -1.0, label: "Sử dụng điện thoại (-1đ)" },
+      { pts: -1.0, label: "Nghỉ học không phép, bỏ giờ, không có mặt ở vị trí tập trung (ngoại khóa, chào cờ...) (-1đ)" },
+      { pts: -1.0, label: "Cán bộ lớp báo cáo sai; tập trung muộn; lớp tự ý rời bỏ vị trí tập trung; gian lận trong báo cáo, thi... (-1đ)" },
+      { pts: -1.0, label: "Nộp sổ cờ đỏ, điểm muộn (-1đ)" },
+      { pts: -2.0, label: "Không hợp tác với giáo viên, cờ đỏ, xung kích khi có yêu cầu (-2đ)" },
+      { pts: -2.0, label: "Không mũ bảo hiểm, không cài quai mũ - Đi mô tô đi học (-2đ)" },
+      { pts: -2.0, label: "Xuất hiện video, hình ảnh cá nhân trên internet (nói tục, nói bậy, vi phạm pháp luật, chia sẻ thông tin sai sự thật...) (-2đ)" },
+      { pts: -3.0, label: "Sử dụng thuốc lá điếu (-3đ)" },
+      { pts: -5.0, label: "Vi phạm về thuốc lá điện tử / Đánh nhau (-5đ)" },
+      { pts: -5.0, label: "Cả Chi đoàn không nộp, không thi... các công việc nhà trường đã triển khai (-5đ)" }
     ],
     "Không báo điểm": [
       { pts: -1, label: "Không báo điểm thi đua tuần (0đ cờ đỏ, trừ -1đ)" }
     ],
     "Cờ đỏ": [
+      { pts: -0.25, label: "Điều chỉnh trừ điểm cờ đỏ (-0.25đ)" },
       { pts: -0.5, label: "Điều chỉnh trừ điểm cờ đỏ (-0.5đ)" },
       { pts: -1.0, label: "Điều chỉnh trừ điểm cờ đỏ (-1đ)" }
     ],
@@ -704,10 +717,8 @@
       }
       renderAll();
     } catch (e) {
-      if (manual) {
-        alert(e.name === "AbortError"
-          ? "Máy chủ Google Sheets phản hồi quá 25 giây. Vui lòng thử bấm Làm mới lại sau vài giây."
-          : "Lỗi kết nối dữ liệu: " + e.message);
+      if (manual && e.name !== "AbortError") {
+        alert("Lỗi kết nối dữ liệu: " + e.message);
       }
       renderAll();
     } finally {
@@ -732,13 +743,10 @@
     return w;
   }
 
-  // Trạng thái khóa toàn tuần (chỉ dùng cho khóa/mở thủ công của Đoàn trường)
   function isWeekLocked(tuan) {
     return isManualWeekLocked(tuan);
   }
 
-  // Không khóa cột điểm cờ đỏ sau 23:00 Thứ Bảy; chỉ khóa khi Đoàn trường khóa sổ toàn tuần thủ công.
-  // Nếu nộp điểm cờ đỏ sau 23:00 Thứ Bảy thì tự động trừ 1 điểm vào mục Điểm trừ của lớp.
   function isRedFlagColumnLocked(tuan) {
     return isManualWeekLocked(tuan);
   }
@@ -753,7 +761,7 @@
       const allLocked = isWeekLocked(i);
       const curTag = (i === autoW) ? ' ★ HIỆN TẠI' : '';
       const statusText = allLocked
-        ? '🔒 (Đã khóa sổ)'
+        ? '🔒 (Đã khóa sổ Cờ đỏ • Học tập vẫn mở)'
         : (isLateCD ? '⚠️ (Nộp muộn cờ đỏ -1đ • Mở)' : '🟢 (Đang mở)');
       wHtml += `<option value="${i}" ${i === curVal ? 'selected' : ''}>Tuần ${i} (${getWeekDateRange(i)})${curTag} ${statusText}</option>`;
     }
@@ -787,7 +795,7 @@
     const nextLocked = !currentlyLocked;
 
     if (!confirm(nextLocked
-      ? `Xác nhận KHÓA SỔ Tuần ${tuan}? Sau khi khóa, cán bộ lớp sẽ không thể nhập hay sửa điểm Tuần ${tuan} nữa.`
+      ? `Xác nhận KHÓA SỔ Tuần ${tuan}? Cột Điểm cờ đỏ sẽ khóa; cột Điểm học tập vẫn mở để GVCN/lớp nhập bổ sung khi có kết quả.`
       : `MỞ KHÓA lại Tuần ${tuan} (cột Điểm học tập luôn mở cho GVCN; cột Cờ đỏ sẽ khóa sau 23:00 Thứ Bảy)?`)) {
       return;
     }
@@ -815,7 +823,7 @@
 
     renderWeekDropdown(tuan);
     renderAll();
-    alert(nextLocked ? `🔒 Đã KHÓA SỔ báo điểm Tuần ${tuan}!` : `🔓 Đã MỞ KHÓA Tuần ${tuan}!`);
+    alert(nextLocked ? `🔒 Đã KHÓA SỔ Cờ đỏ Tuần ${tuan} (Điểm học tập vẫn mở nhập bổ sung)!` : `🔓 Đã MỞ KHÓA Tuần ${tuan}!`);
   }
 
   function switchToOpenWeek() {
@@ -858,8 +866,8 @@
     const allLocked = isWeekLocked(tuan);
     const isLateCD = isPastRedFlagSaturday23h(tuan);
     const statusLabel = allLocked
-      ? '🔒 ĐÃ KHÓA SỔ'
-      : (isLateCD ? '⚠️ QUA 23H THỨ BẢY: NỘP MUỘN CỜ ĐỎ TỰ TRỪ -1Đ' : '🟢 ĐANG MỞ • NỘP MUỘN CỜ ĐỎ SAU 23H T7 TRỪ -1Đ');
+      ? '🔒 ĐÃ KHÓA SỔ CỜ ĐỎ • HỌC TẬP VẪN MỞ'
+      : (isLateCD ? '⚠️ QUA 23H THỨ BẢY: NỘP MUỘN CỜ ĐỎ TỰ TRỪ -1Đ • HỌC TẬP VẪN MỞ' : '🟢 ĐANG MỞ • NỘP MUỘN CỜ ĐỎ SAU 23H T7 TRỪ -1Đ');
     document.getElementById('lblSubWeek').innerText = `Cờ đỏ tối đa: 80đ • Học tập tối đa: 20đ (Tổng chuẩn: 100đ) • Tuần ${tuan} (${rangeStr}) • ${statusLabel} • Tự động đồng bộ`;
     const btnLockW = document.getElementById('btnToggleWeekLock');
     const showUnlockBtn = allLocked;
@@ -1052,10 +1060,9 @@
     const manualLocked = isManualWeekLocked(tuan);
     const isLateRedFlag = isPastRedFlagSaturday23h(tuan);
 
-    // Không khóa cột Điểm cờ đỏ sau 23:00 Thứ Bảy; chỉ khóa khi bị khóa thủ công hoặc lớp đã gửi điểm cờ đỏ
     const lockCD = !ADMIN_UNLOCKED && (manualLocked || cdSubmitted);
-    // Cột Điểm học tập mở bình thường cho GVCN / lớp bổ sung (chỉ khóa nếu khóa thủ công hoặc đã gửi điểm học tập)
-    const lockHT = !ADMIN_UNLOCKED && (manualLocked || htSubmitted);
+    // Điểm học tập vẫn mở nhập bổ sung ngay cả khi tuần đã khóa sổ (chỉ khóa nếu lớp đã gửi điểm học tập)
+    const lockHT = !ADMIN_UNLOCKED && htSubmitted;
 
     const alertBox = document.getElementById('weekLockedAlert');
     const alertTxt = document.getElementById('weekLockedText');
@@ -1063,8 +1070,10 @@
       alertBox.style.display = (manualLocked || (isLateRedFlag && !cdSubmitted) || cdSubmitted || htSubmitted) ? "flex" : "none";
     }
     if (alertTxt) {
-      if (manualLocked) {
-        alertTxt.innerText = `🔒 Tuần ${tuan} đã KHÓA SỔ toàn bộ. Vui lòng chuyển sang tuần đang mở hoặc liên hệ Đoàn trường.`;
+      if (manualLocked && !htSubmitted) {
+        alertTxt.innerText = `🔒 Tuần ${tuan} đã KHÓA SỔ cột Điểm cờ đỏ; cột Điểm học tập của lớp ${lop} vẫn đang MỞ để GVCN/lớp nhập bổ sung khi có kết quả.`;
+      } else if (manualLocked && htSubmitted) {
+        alertTxt.innerText = `🔒 Tuần ${tuan} đã KHÓA SỔ Cờ đỏ và lớp ${lop} đã chốt Điểm học tập (${currentHocTap}đ). Nếu cần điều chỉnh, liên hệ Đoàn trường.`;
       } else if (isLateRedFlag && !cdSubmitted) {
         alertTxt.innerText = `⚠️ Đã qua 23:00 Thứ Bảy: Lớp ${lop} vẫn nhập được Điểm cờ đỏ nhưng hệ thống sẽ TỰ ĐỘNG TRỪ -1 ĐIỂM do nộp muộn (nếu chỉ bổ sung Điểm học tập thì không bị trừ).`;
       } else if (cdSubmitted && htSubmitted) {
@@ -1078,7 +1087,7 @@
 
     document.getElementById('cbCoDoScore').disabled = lockCD;
     document.getElementById('cbHocTapScore').disabled = lockHT;
-    const allowSubmit = !manualLocked && (!lockCD || !lockHT);
+    const allowSubmit = !lockCD || !lockHT;
     document.getElementById('cbReporterNote').disabled = !allowSubmit;
     const btnSubEl = document.getElementById('btnSubmitClassCoDo');
     if (btnSubEl) {
@@ -1122,16 +1131,14 @@
     const lop = document.getElementById('cbLop').value;
     const manualLocked = isManualWeekLocked(tuan);
     const isLateRedFlag = isPastRedFlagSaturday23h(tuan);
-    if (!ADMIN_UNLOCKED && manualLocked) {
-      return alert(`🔒 Tuần ${tuan} đã khóa sổ toàn bộ. Vui lòng liên hệ Đoàn trường nếu cần hỗ trợ!`);
-    }
+
     const existingCD = (STATE.logs || []).find(l => Number(l.tuan) === tuan && String(l.lop || "").trim().toUpperCase() === lop && l.nguon === "Cờ đỏ");
     const existingHT = (STATE.logs || []).find(l => Number(l.tuan) === tuan && String(l.lop || "").trim().toUpperCase() === lop && l.nguon === "Điểm học tập");
 
     const existingCDVal = existingCD ? Number(Math.max(0, Math.min(MAX_CODO, MAX_CODO + toNum(existingCD.thanhTien))).toFixed(2)) : 0;
     const existingHTVal = existingHT ? Number(Math.max(0, Math.min(MAX_HOCTAP, MAX_HOCTAP + toNum(existingHT.thanhTien))).toFixed(2)) : 0;
     const lockCD = !ADMIN_UNLOCKED && (manualLocked || existingCDVal > 0);
-    const lockHT = !ADMIN_UNLOCKED && (manualLocked || existingHTVal > 0);
+    const lockHT = !ADMIN_UNLOCKED && existingHTVal > 0;
 
     const rawCD = document.getElementById('cbCoDoScore').value.trim();
     const rawHT = document.getElementById('cbHocTapScore').value.trim();
@@ -1142,7 +1149,9 @@
       return alert(`🔒 Lớp ${lop} đã chốt đủ cả Điểm cờ đỏ và Điểm học tập Tuần ${tuan}. Vui lòng liên hệ Đoàn trường nếu cần sửa!`);
     }
     if (!hasInputCD && !hasInputHT) {
-      return alert(`Vui lòng nhập Điểm cờ đỏ (0 – ${MAX_CODO}) hoặc Điểm học tập (0 – ${MAX_HOCTAP})!`);
+      return alert(manualLocked
+        ? `🔒 Tuần ${tuan} đã khóa sổ Điểm cờ đỏ; bạn vẫn có thể nhập Điểm học tập (0 – ${MAX_HOCTAP}) cho lớp ${lop}!`
+        : `Vui lòng nhập Điểm cờ đỏ (0 – ${MAX_CODO}) hoặc Điểm học tập (0 – ${MAX_HOCTAP})!`);
     }
 
     const scoreCD = hasInputCD ? Number(rawCD) : 0;
