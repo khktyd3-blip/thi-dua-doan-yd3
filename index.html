@@ -983,8 +983,8 @@
     renderBienBans();
   }
 
-  function classifyGroup(rank, totalScore, isKhongBao) {
-    if (isKhongBao || Number(totalScore) < 90) {
+  function classifyGroup(rank, totalScore, isKhongBao, hasReportedScore) {
+    if ((isKhongBao && !hasReportedScore) || Number(totalScore) < 90) {
       return { code: "BD", label: "🚨 Báo động", short: "Báo động", rowCls: "grp-bd", badgeCls: "b-bd", hex: "FEE2E2" };
     }
     if (rank === 1) {
@@ -1053,11 +1053,11 @@
 
       const cdLogs = cLogs.filter(l => l.nguon === "Cờ đỏ");
       const coDoDelta = Number(cdLogs.reduce((s, l) => s + toNum(l.thanhTien), 0).toFixed(2));
-      const diemCoDo = (isKhongBao || cdLogs.length === 0) ? 0 : Number(Math.max(0, Math.min(MAX_CODO, MAX_CODO + coDoDelta)).toFixed(2));
+      const diemCoDo = (cdLogs.length === 0) ? 0 : Number(Math.max(0, Math.min(MAX_CODO, MAX_CODO + coDoDelta)).toFixed(2));
 
       const htLogs = cLogs.filter(l => l.nguon === "Điểm học tập");
       const hocTapDelta = Number(htLogs.reduce((s, l) => s + toNum(l.thanhTien), 0).toFixed(2));
-      const diemHocTap = (isKhongBao || htLogs.length === 0) ? 0 : Number(Math.max(0, Math.min(MAX_HOCTAP, MAX_HOCTAP + hocTapDelta)).toFixed(2));
+      const diemHocTap = (htLogs.length === 0) ? 0 : Number(Math.max(0, Math.min(MAX_HOCTAP, MAX_HOCTAP + hocTapDelta)).toFixed(2));
 
       const diemCong = Number(cLogs.filter(l => l.nguon === "Điểm cộng").reduce((s, l) => s + Math.abs(toNum(l.thanhTien)), 0).toFixed(2));
       const diemTruVal = Number(cLogs.filter(l => l.nguon === "Điểm trừ" || l.nguon === "Không báo điểm").reduce((s, l) => s + Math.abs(toNum(l.thanhTien)), 0).toFixed(2));
@@ -1089,7 +1089,7 @@
         prevScore = item.tong;
       }
       item.rank = curRank;
-      item.group = classifyGroup(item.rank, item.tong, item.isKhongBao);
+      item.group = classifyGroup(item.rank, item.tong, item.isKhongBao, (item.diemCoDo > 0 || item.diemHocTap > 0));
     });
 
     fullList.forEach(item => {
