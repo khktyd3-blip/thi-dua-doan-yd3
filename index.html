@@ -999,6 +999,14 @@
     return { code: "TB", label: "Đạt", short: "Đạt", rowCls: "", badgeCls: "b-tb", hex: "FFFFFF" };
   }
 
+  function getServerSubmitStamp(tuan, lop, kind) {
+    if (STATE && STATE.submitStamps && typeof STATE.submitStamps === "object") {
+      const key = `${Number(tuan)}|${String(lop || "").trim().toUpperCase()}|${kind}`;
+      if (STATE.submitStamps[key]) return String(STATE.submitStamps[key]).trim();
+    }
+    return "";
+  }
+
   function getRedFlagSubmitTimeInfo(tuan, lop, cLogs) {
     const w = Number(tuan);
     const cls = String(lop || "").trim().toUpperCase();
@@ -1009,7 +1017,7 @@
       (String(l.noiDung || "").toLowerCase().includes("nộp muộn") || String(l.noiDung || "").toLowerCase().includes("không báo điểm"))
     );
 
-    let stamp = getLocalSubmitStamp(w, cls, "CD");
+    let stamp = getServerSubmitStamp(w, cls, "CD") || getLocalSubmitStamp(w, cls, "CD");
     if (!stamp) {
       for (const item of [...cdLogs, ...lateLogs]) {
         const m = String(item.noiDung || "").match(/\[Gửi lúc\s+([^\]]+)\]/i);
@@ -1136,7 +1144,7 @@
           : `<div style="color:#15803d; font-weight:700; font-size:11px; margin-top:2px;">✓ Đúng hạn</div>`;
         timeCellHtml = `<div style="font-size:12px; font-weight:700; color:#0f172a; white-space:nowrap;">${escHtml(tInfo.stamp)}</div>${badgeLate}`;
       } else if (r.diemCoDo > 0) {
-        timeCellHtml = `<span style="color:#475569; font-size:12px;">Đã ghi trên sheet</span>`;
+        timeCellHtml = `<span style="color:#64748b; font-size:11.5px;" title="Số liệu nhập trực tiếp trên bảng tính Google Sheets trước khi bật ghi giờ tự động">Nhập tay trên Sheet</span>`;
       }
 
       return `
@@ -1266,7 +1274,8 @@
       return;
     }
     histBox.innerHTML = bothLogs.map(e => {
-      const localStamp = getLocalSubmitStamp(tuan, lop, e.nguon === 'Cờ đỏ' ? 'CD' : 'HT');
+      const kindK = e.nguon === 'Cờ đỏ' ? 'CD' : 'HT';
+      const localStamp = getServerSubmitStamp(tuan, lop, kindK) || getLocalSubmitStamp(tuan, lop, kindK);
       const displayTime = localStamp || e.ngayGhi || '';
       return `
       <div class="log-item">
@@ -1495,8 +1504,8 @@
     }
     box.innerHTML = list.map(e => {
       const localStamp = e.nguon === 'Cờ đỏ'
-        ? getLocalSubmitStamp(tuan, lop, 'CD')
-        : (e.nguon === 'Điểm học tập' ? getLocalSubmitStamp(tuan, lop, 'HT') : '');
+        ? (getServerSubmitStamp(tuan, lop, 'CD') || getLocalSubmitStamp(tuan, lop, 'CD'))
+        : (e.nguon === 'Điểm học tập' ? (getServerSubmitStamp(tuan, lop, 'HT') || getLocalSubmitStamp(tuan, lop, 'HT')) : '');
       const stampText = localStamp || e.ngayGhi || '';
       return `
       <div class="log-item">
@@ -1741,7 +1750,7 @@
       const tInfo = r.cdTimeInfo || {};
       const timeStrExcel = tInfo.stamp
         ? `${tInfo.stamp}${tInfo.isLate ? ' (Muộn)' : ''}`
-        : (tInfo.isKhongBao ? 'Không báo điểm' : (r.diemCoDo > 0 ? 'Đã ghi trên sheet' : 'Chưa nộp'));
+        : (tInfo.isKhongBao ? 'Không báo điểm' : (r.diemCoDo > 0 ? 'Nhập tay trên Sheet' : 'Chưa nộp'));
       tdRows.push([
         r.stt,
         r.lop,
