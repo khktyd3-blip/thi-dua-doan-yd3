@@ -984,7 +984,7 @@
   }
 
   function classifyGroup(rank, totalScore, isKhongBao) {
-    if (isKhongBao || rank >= 25) {
+    if (isKhongBao || Number(totalScore) < 90) {
       return { code: "BD", label: "🚨 Báo động", short: "Báo động", rowCls: "grp-bd", badgeCls: "b-bd", hex: "FEE2E2" };
     }
     if (rank === 1) {
@@ -1140,11 +1140,11 @@
         timeCellHtml = `<span style="color:#b91c1c; font-weight:700; font-size:12px;">⛔ Không báo</span>`;
       } else if (tInfo.stamp) {
         const badgeLate = tInfo.isLate
-          ? `<div style="color:#b91c1c; font-weight:800; font-size:11px; margin-top:2px;">⚠️ Nộp muộn (-1đ)</div>`
+          ? `<div style="color:#b91c1c; font-weight:800; font-size:11px; margin-top:2px;">⚠️ Muộn (-1đ)</div>`
           : `<div style="color:#15803d; font-weight:700; font-size:11px; margin-top:2px;">✓ Đúng hạn</div>`;
         timeCellHtml = `<div style="font-size:12px; font-weight:700; color:#0f172a; white-space:nowrap;">${escHtml(tInfo.stamp)}</div>${badgeLate}`;
       } else if (r.diemCoDo > 0) {
-        timeCellHtml = `<span style="color:#64748b; font-size:11.5px;" title="Số liệu nhập trực tiếp trên bảng tính Google Sheets trước khi bật ghi giờ tự động">Nhập tay trên Sheet</span>`;
+        timeCellHtml = `<span style="color:#94a3b8; font-size:12px;" title="Đã có điểm trên bảng tính (chưa ghi dấu giờ qua web)">—</span>`;
       }
 
       return `
@@ -1750,7 +1750,7 @@
       const tInfo = r.cdTimeInfo || {};
       const timeStrExcel = tInfo.stamp
         ? `${tInfo.stamp}${tInfo.isLate ? ' (Muộn)' : ''}`
-        : (tInfo.isKhongBao ? 'Không báo điểm' : (r.diemCoDo > 0 ? 'Nhập tay trên Sheet' : 'Chưa nộp'));
+        : (tInfo.isKhongBao ? 'Không báo điểm' : (r.diemCoDo > 0 ? '—' : 'Chưa nộp'));
       tdRows.push([
         r.stt,
         r.lop,
