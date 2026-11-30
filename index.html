@@ -141,7 +141,7 @@
     <div>
       <div class="banner-badge">ĐOÀN TRƯỜNG THPT YÊN DŨNG SỐ 3</div>
       <div class="banner-title" id="lblHeader">THEO DÕI ĐIỂM THI ĐUA ĐOÀN TRƯỜNG THPT YÊN DŨNG SỐ 3(2026 - 2027)</div>
-      <div class="banner-sub" id="lblSubWeek">Cờ đỏ tối đa: 80đ • Học tập tối đa: 20đ (Tổng chuẩn: 100đ) • Tuần 11</div>
+      <div class="banner-sub" id="lblSubWeek">Cờ đỏ tối đa: 80đ • Học tập tối đa: 20đ (Tổng chuẩn: 100đ) • Tuần 12</div>
     </div>
     <div id="btnAdminPin" onclick="toggleAdminPin()" title="Cổng Đoàn trường" style="font-size: 28px; cursor: pointer; user-select: none; line-height: 1; padding: 4px; border-radius: 8px;">🚩</div>
   </div>
@@ -163,10 +163,10 @@
     </div>
   </div>
 
-  <!-- CẢNH BÁO KHI CHỌN LỆCH TUẦN HIỆN TẠI -->
+  <!-- CẢNH BÁO KHI CHỌN LỆCH TUẦN BÁO ĐIỂM HIỆN HÀNH -->
   <div id="weekMismatchBanner" class="week-mismatch-banner">
-    <span id="weekMismatchText">⚠️ CẢNH BÁO: Bạn đang chọn khác tuần thi đua hiện tại!</span>
-    <button type="button" class="btn-primary" style="padding:6px 12px; font-size:12.5px;" onclick="switchToCurrentSystemWeek()">↩️ Quay về đúng tuần hiện tại</button>
+    <span id="weekMismatchText">⚠️ CẢNH BÁO: Bạn đang chọn khác tuần báo điểm hiện hành!</span>
+    <button type="button" class="btn-primary" style="padding:6px 12px; font-size:12.5px;" onclick="switchToCurrentSystemWeek()">↩️ Quay về đúng tuần báo điểm hiện hành</button>
   </div>
 
   <div class="nav-tabs">
@@ -211,14 +211,14 @@
   <div id="panelClassReport" style="display:none;">
     <div class="form-card">
       <div style="font-weight:800; font-size:15px; color:#7f1d1d; margin-bottom:6px;">
-        📝 Cổng báo điểm thi đua tuần dành cho cán bộ 30 lớp (<span id="lblReportWeek">Tuần 11</span>)
+        📝 Cổng báo điểm thi đua tuần dành cho cán bộ 30 lớp (<span id="lblReportWeek">Tuần 12</span>)
       </div>
       <div style="font-size:13px; color:#475569; margin-bottom:12px;">
-        Hạn nộp <b>Điểm cờ đỏ (0 – 80đ)</b>: trước <b>23:00 Thứ Bảy</b> hàng tuần (nộp muộn tự động trừ tối đa 1 lần <b>-1đ</b>/tuần). <b>Điểm học tập (0 – 20đ)</b> vẫn nhập bổ sung được khi có kết quả sau khi khóa sổ cờ đỏ/tuần (không trừ muộn). Mỗi mục đã gửi sẽ tự khóa chốt.
+        Mỗi tuần mở cổng báo điểm từ <b>00:00 Thứ Sáu</b>. Hạn nộp đúng hạn <b>Điểm cờ đỏ (0 – 80đ)</b> là trước <b>23:00 Thứ Bảy</b>; sau <b>23:00 Thứ Bảy</b> (và đầu tuần sau khi chưa sang Thứ Sáu tuần kế tiếp), lớp chưa nộp vẫn tự nhập bổ sung được vào đúng tuần đó nhưng hệ thống tự động trừ <b>-1đ</b> (tối đa 1 lần/tuần). <b>Điểm học tập (0 – 20đ)</b> nhập bổ sung khi có kết quả (không trừ muộn). Hệ thống lưu đầy đủ dấu thời gian gửi (giờ, phút, ngày).
       </div>
       <div id="weekLockedAlert" style="display:none; background:#fef9c3; border:1.5px solid #eab308; color:#854d0e; padding:12px 14px; border-radius:10px; margin-bottom:12px; font-weight:700; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <span id="weekLockedText">🔒 Đã qua 23:00 Thứ Bảy — cột Điểm cờ đỏ đã khóa. Cột Điểm học tập vẫn mở để bổ sung khi có kết quả.</span>
-        <button type="button" class="btn-primary" style="padding:6px 12px; font-size:12.5px;" onclick="switchToOpenWeek()">👉 Chuyển sang tuần đang mở</button>
+        <span id="weekLockedText">⚠️ Thông báo trạng thái báo điểm tuần.</span>
+        <button type="button" class="btn-primary" style="padding:6px 12px; font-size:12.5px;" onclick="switchToOpenWeek()">👉 Chuyển về đúng tuần báo điểm</button>
       </div>
 
       <div style="font-weight:700; font-size:13px; color:#334155; margin-bottom:6px;">
@@ -247,7 +247,7 @@
       </div>
 
       <div id="cbLivePreview" style="background:#f1f5f9; border:1px dashed #94a3b8; border-radius:8px; padding:8px 12px; margin-bottom:12px; font-size:13px; color:#334155;">
-        💡 Từ <b>Tuần 12</b>: nộp <b>Điểm cờ đỏ</b> sau <b>23:00 Thứ Bảy</b> vẫn nhập được nhưng hệ thống tự động trừ tối đa 1 lần <b>-1 điểm</b>/tuần (quên/báo điểm muộn); <b>Điểm học tập</b> GVCN/lớp vẫn nhập bổ sung được sau khi khóa sổ tuần và không tính trừ điểm.
+        💡 Quy tắc chống nhập nhầm tuần: Tuần mới chỉ mở cho lớp nhập điểm từ <b>Thứ Sáu</b>. Từ Thứ Hai đến Thứ Năm đầu tuần sau, hệ thống mặc định mở sẵn <b>tuần trước</b> để các lớp nộp muộn tự nhập bổ sung điểm Cờ đỏ (tự động trừ <b>-1đ</b>) và điểm Học tập, kèm dấu thời gian chính xác đến từng phút.
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:10px;">
         <button class="btn-primary" id="btnSubmitClassCoDo" onclick="submitClassScores()" style="width:100%; padding:12px;">
@@ -256,7 +256,7 @@
       </div>
     </div>
 
-    <div style="font-weight:700; margin-bottom:8px;">Dữ liệu điểm Cờ đỏ & Học tập lớp <span id="lblMyClassHistory" style="color:var(--primary);">10A1</span> đã gửi trong tuần:</div>
+    <div style="font-weight:700; margin-bottom:8px;">Dữ liệu điểm Cờ đỏ & Học tập lớp <span id="lblMyClassHistory" style="color:var(--primary);">10A1</span> đã gửi trong tuần (kèm dấu thời gian):</div>
     <div id="myClassCoDoHistory"></div>
   </div>
 
@@ -373,7 +373,7 @@
       </div>
     </div>
 
-    <div style="font-weight:700; margin-bottom:8px;">Danh sách toàn bộ điểm của lớp <span id="lblCurLop" style="color:var(--primary);">10A1</span> trong <span id="lblCurWeek">Tuần 11</span> (bấm <b>Sửa</b> để đính chính):</div>
+    <div style="font-weight:700; margin-bottom:8px;">Danh sách toàn bộ điểm của lớp <span id="lblCurLop" style="color:var(--primary);">10A1</span> trong <span id="lblCurWeek">Tuần 12</span> (bấm <b>Sửa</b> để đính chính):</div>
     <div id="classLogs"></div>
   </div>
 </div>
@@ -385,14 +385,70 @@
   const MAX_HOCTAP = 20;
   const CACHE_KEY = "yd3_doan_state_cache_v7";
   const LATE_CD_PENALTY_PREFIX = "yd3_doan_late_cd_penalized_";
+  const SUBMIT_STAMP_PREFIX = "yd3_doan_submit_stamp_";
 
+  function formatNowTimestampVN() {
+    const d = new Date();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mi = String(d.getMinutes()).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yyyy = d.getFullYear();
+    return `${hh}:${mi} ${dd}/${mm}/${yyyy}`;
+  }
+
+  function saveLocalSubmitStamp(tuan, lop, typeKey, stampStr) {
+    try {
+      localStorage.setItem(`${SUBMIT_STAMP_PREFIX}${Number(tuan)}_${String(lop || "").trim().toUpperCase()}_${typeKey}`, stampStr);
+    } catch (e) {}
+  }
+
+  function getLocalSubmitStamp(tuan, lop, typeKey) {
+    try {
+      return localStorage.getItem(`${SUBMIT_STAMP_PREFIX}${Number(tuan)}_${String(lop || "").trim().toUpperCase()}_${typeKey}`) || "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  // Tuần w mở cổng báo điểm từ 00:00 Thứ Sáu của tuần w
+  function isWeekOpenForReport(tuan) {
+    const w = Number(tuan);
+    if (!w || w < 1) return false;
+    const week1Start = new Date(2026, 8, 7, 0, 0, 0, 0); // Thứ Hai 07/09/2026
+    const fri00h = new Date(week1Start.getTime());
+    fri00h.setDate(fri00h.getDate() + (w - 1) * 7 + 4); // Thứ Sáu của tuần w
+    fri00h.setHours(0, 0, 0, 0);
+    return new Date() >= fri00h;
+  }
+
+  function getWeekFridayOpenDateStr(tuan) {
+    const w = Number(tuan);
+    const week1Start = new Date(2026, 8, 7, 0, 0, 0, 0);
+    const fri = new Date(week1Start.getTime());
+    fri.setDate(fri.getDate() + (w - 1) * 7 + 4);
+    const dd = String(fri.getDate()).padStart(2, '0');
+    const mm = String(fri.getMonth() + 1).padStart(2, '0');
+    return `Thứ Sáu ${dd}/${mm}`;
+  }
+
+  // Tuần báo điểm mặc định: nếu tuần lịch hiện tại chưa đến Thứ Sáu thì tự động trỏ về tuần trước (w - 1)
+  function getDefaultReportWeek() {
+    const calW = getAutoCurrentWeek();
+    if (calW > 1 && !isWeekOpenForReport(calW)) {
+      return calW - 1;
+    }
+    return calW;
+  }
+
+  // Sau 23:00 Thứ Bảy của tuần w (từ Tuần 12 trở đi): nộp điểm cờ đỏ muộn tự động trừ -1đ
   function isPastRedFlagSaturday23h(tuan) {
     const w = Number(tuan);
     if (!w || w < 12) return false;
-    const week1Start = new Date(2026, 8, 7, 0, 0, 0, 0);
+    const week1Start = new Date(2026, 8, 7, 0, 0, 0, 0); // Thứ Hai 07/09/2026
     const sat23h = new Date(week1Start.getTime());
-    sat23h.setDate(sat23h.getDate() + (w - 1) * 7 + 5);
-    sat23h.setHours(23, 0, 0, 0);
+    sat23h.setDate(sat23h.getDate() + (w - 1) * 7 + 5); // Thứ Bảy của tuần w
+    sat23h.setHours(23, 0, 0, 0); // 23:00 Thứ Bảy
     return new Date() >= sat23h;
   }
 
@@ -500,8 +556,8 @@
   let STATE = {
     namHoc: "2026-2027",
     baseScore: 80,
-    tuanHienTai: 11,
-    thoiGianTuan: "16/11 - 21/11",
+    tuanHienTai: 12,
+    thoiGianTuan: "23/11 - 28/11",
     danhGiaTuan: "",
     danhGiaTheoTuan: {},
     classes: [
@@ -550,7 +606,7 @@
 
   window.onload = () => {
     startAutoSync();
-    renderWeekDropdown(getAutoCurrentWeek());
+    renderWeekDropdown(getDefaultReportWeek());
 
     const clsOptions = STATE.classes.map(c => `<option value="${c}">${c}</option>`).join('');
     document.getElementById('cbLop').innerHTML = clsOptions;
@@ -737,7 +793,7 @@
         };
         try { localStorage.setItem(CACHE_KEY, JSON.stringify(STATE)); } catch (e) {}
         document.getElementById('lblHeader').innerText = `THEO DÕI ĐIỂM THI ĐUA ĐOÀN TRƯỜNG THPT YÊN DŨNG SỐ 3(${STATE.namHoc || "2026 - 2027"})`;
-        const selW = Number(document.getElementById('selWeek').value || getAutoCurrentWeek());
+        const selW = Number(document.getElementById('selWeek').value || getDefaultReportWeek());
         const ta = document.getElementById('txtDanhGiaTuan');
         if (ta && document.activeElement !== ta) {
           ta.value = getWeekComment(selW);
@@ -782,16 +838,24 @@
 
   function renderWeekDropdown(selectedWeek) {
     const wSel = document.getElementById('selWeek');
-    const autoW = getAutoCurrentWeek();
-    const curVal = Number(selectedWeek || wSel.value || autoW);
+    const defW = getDefaultReportWeek();
+    const curVal = Number(selectedWeek || wSel.value || defW);
     let wHtml = "";
     for (let i = 1; i <= 37; i++) {
+      const opened = isWeekOpenForReport(i);
       const isLateCD = isPastRedFlagSaturday23h(i);
       const allLocked = isWeekLocked(i);
-      const curTag = (i === autoW) ? ' ★ HIỆN TẠI' : '';
-      const statusText = allLocked
-        ? '🔒 (Đã khóa sổ Cờ đỏ • Học tập vẫn mở)'
-        : (isLateCD ? '⚠️ (Nộp muộn cờ đỏ -1đ • Mở)' : '🟢 (Đang mở)');
+      const curTag = (i === defW) ? ' ★ TUẦN BÁO ĐIỂM' : '';
+      let statusText = '';
+      if (!opened) {
+        statusText = `⏳ (Chưa mở • Mở từ ${getWeekFridayOpenDateStr(i)})`;
+      } else if (allLocked) {
+        statusText = '🔒 (Đã khóa sổ Cờ đỏ • Học tập vẫn mở)';
+      } else if (isLateCD) {
+        statusText = '⚠️ (Nộp muộn cờ đỏ -1đ • Mở bổ sung)';
+      } else {
+        statusText = '🟢 (Đang mở đúng hạn)';
+      }
       wHtml += `<option value="${i}" ${i === curVal ? 'selected' : ''}>Tuần ${i} (${getWeekDateRange(i)})${curTag} ${statusText}</option>`;
     }
     wSel.innerHTML = wHtml;
@@ -801,31 +865,35 @@
     const banner = document.getElementById('weekMismatchBanner');
     const txt = document.getElementById('weekMismatchText');
     if (!banner || !txt) return;
-    const autoW = getAutoCurrentWeek();
-    if (Number(tuan) === autoW) {
+    const defW = getDefaultReportWeek();
+    const w = Number(tuan);
+    if (w === defW) {
       banner.style.display = "none";
+    } else if (!isWeekOpenForReport(w)) {
+      banner.style.display = "flex";
+      txt.innerText = `⛔ TUẦN ${w} CHƯA MỞ BÁO ĐIỂM (Chỉ mở từ 00:00 ${getWeekFridayOpenDateStr(w)})! Nếu lớp nộp muộn Tuần ${defW}, vui lòng quay về Tuần ${defW}.`;
     } else {
       banner.style.display = "flex";
-      const rel = Number(tuan) < autoW ? "tuần trước" : "tuần sau";
-      txt.innerText = `⚠️ CẢNH BÁO CHỌN LỆCH TUẦN: Bạn đang chọn Tuần ${tuan} (${getWeekDateRange(tuan)} — ${rel}), trong khi tuần thi đua hiện tại là Tuần ${autoW} (${getWeekDateRange(autoW)})!`;
+      const rel = w < defW ? "tuần trước" : "tuần sau";
+      txt.innerText = `⚠️ CẢNH BÁO CHỌN LỆCH TUẦN: Bạn đang chọn Tuần ${w} (${getWeekDateRange(w)} — ${rel}), trong khi tuần báo điểm hiện hành là Tuần ${defW} (${getWeekDateRange(defW)})!`;
     }
   }
 
   function switchToCurrentSystemWeek() {
-    const autoW = getAutoCurrentWeek();
-    renderWeekDropdown(autoW);
+    const defW = getDefaultReportWeek();
+    renderWeekDropdown(defW);
     renderAll();
   }
 
   async function toggleLockCurrentWeek() {
     if (!ADMIN_UNLOCKED) return alert("Vui lòng mở khóa Quản trị trước!");
-    const tuan = Number(document.getElementById('selWeek').value || getAutoCurrentWeek());
+    const tuan = Number(document.getElementById('selWeek').value || getDefaultReportWeek());
     const currentlyLocked = isManualWeekLocked(tuan);
     const nextLocked = !currentlyLocked;
 
     if (!confirm(nextLocked
-      ? `Xác nhận KHÓA SỔ Tuần ${tuan}? Cột Điểm cờ đỏ sẽ khóa; cột Điểm học tập vẫn mở để GVCN/lớp nhập bổ sung khi có kết quả.`
-      : `MỞ KHÓA lại Tuần ${tuan} (cột Điểm học tập luôn mở cho GVCN; cột Cờ đỏ sẽ khóa sau 23:00 Thứ Bảy)?`)) {
+      ? `Xác nhận KHÓA SỔ Cờ đỏ Tuần ${tuan}? Cột Điểm cờ đỏ sẽ khóa; cột Điểm học tập vẫn mở để GVCN/lớp nhập bổ sung khi có kết quả.`
+      : `MỞ KHÓA lại Tuần ${tuan} (cho phép các lớp chưa nộp tự bổ sung điểm Cờ đỏ với mức tự trừ -1đ nếu đã qua 23h Thứ Bảy)?`)) {
       return;
     }
 
@@ -856,12 +924,7 @@
   }
 
   function switchToOpenWeek() {
-    let targetW = getAutoCurrentWeek();
-    if (isWeekLocked(targetW)) {
-      for (let w = 37; w >= 1; w--) {
-        if (!isWeekLocked(w)) { targetW = w; break; }
-      }
-    }
+    let targetW = getDefaultReportWeek();
     renderWeekDropdown(targetW);
     renderAll();
   }
@@ -885,19 +948,27 @@
   }
 
   function renderAll() {
-    const tuan = Number(document.getElementById('selWeek').value || getAutoCurrentWeek());
+    const tuan = Number(document.getElementById('selWeek').value || getDefaultReportWeek());
     updateWeekMismatchWarning(tuan);
     const ta = document.getElementById('txtDanhGiaTuan');
     if (ta && document.activeElement !== ta) {
       ta.value = getWeekComment(tuan);
     }
     const rangeStr = getWeekDateRange(tuan);
+    const opened = isWeekOpenForReport(tuan);
     const allLocked = isWeekLocked(tuan);
     const isLateCD = isPastRedFlagSaturday23h(tuan);
-    const statusLabel = allLocked
-      ? '🔒 ĐÃ KHÓA SỔ CỜ ĐỎ • HỌC TẬP VẪN MỞ'
-      : (isLateCD ? '⚠️ QUA 23H THỨ BẢY: NỘP MUỘN CỜ ĐỎ TỰ TRỪ -1Đ • HỌC TẬP VẪN MỞ' : '🟢 ĐANG MỞ • NỘP MUỘN CỜ ĐỎ SAU 23H T7 TRỪ -1Đ');
-    document.getElementById('lblSubWeek').innerText = `Cờ đỏ tối đa: 80đ • Học tập tối đa: 20đ (Tổng chuẩn: 100đ) • Tuần ${tuan} (${rangeStr}) • ${statusLabel} • Tự động đồng bộ`;
+    let statusLabel = '';
+    if (!opened) {
+      statusLabel = `⏳ CHƯA MỞ BÁO ĐIỂM (Mở từ 00:00 ${getWeekFridayOpenDateStr(tuan)})`;
+    } else if (allLocked) {
+      statusLabel = '🔒 ĐÃ KHÓA SỔ CỜ ĐỎ • HỌC TẬP VẪN MỞ';
+    } else if (isLateCD) {
+      statusLabel = '⚠️ QUA 23H THỨ BẢY: NỘP MUỘN CỜ ĐỎ TỰ TRỪ -1Đ • HỌC TẬP VẪN MỞ';
+    } else {
+      statusLabel = '🟢 ĐANG MỞ ĐÚNG HẠN • HẠN CỜ ĐỎ 23H THỨ BẢY';
+    }
+    document.getElementById('lblSubWeek').innerText = `Cờ đỏ tối đa: 80đ • Học tập tối đa: 20đ (Tổng chuẩn: 100đ) • Tuần ${tuan} (${rangeStr}) • ${statusLabel}`;
     const btnLockW = document.getElementById('btnToggleWeekLock');
     const showUnlockBtn = allLocked;
     if (btnLockW) {
@@ -928,7 +999,7 @@
   }
 
   function renderRankTable() {
-    const tuan = Number(document.getElementById('selWeek').value || 11);
+    const tuan = Number(document.getElementById('selWeek').value || getDefaultReportWeek());
     const khoi = document.getElementById('selKhoi').value;
     const wLogs = (STATE.logs || []).filter(l => Number(l.tuan) === tuan);
 
@@ -1035,7 +1106,7 @@
   }
 
   function renderClassReportForm() {
-    const tuan = Number(document.getElementById('selWeek').value || 11);
+    const tuan = Number(document.getElementById('selWeek').value || getDefaultReportWeek());
     const lop = document.getElementById('cbLop').value || "10A1";
     const rangeStr = getWeekDateRange(tuan);
 
@@ -1086,27 +1157,30 @@
     document.getElementById('cbCoDoScore').value = cdSubmitted ? currentCoDo : "";
     document.getElementById('cbHocTapScore').value = htSubmitted ? currentHocTap : "";
 
+    const weekNotOpenedYet = !ADMIN_UNLOCKED && !isWeekOpenForReport(tuan);
     const manualLocked = isManualWeekLocked(tuan);
     const isLateRedFlag = isPastRedFlagSaturday23h(tuan);
     const alreadyPenalized = hasLateRedFlagPenaltyRecorded(tuan, lop);
 
-    const lockCD = !ADMIN_UNLOCKED && (manualLocked || cdSubmitted);
-    const lockHT = !ADMIN_UNLOCKED && htSubmitted;
+    const lockCD = !ADMIN_UNLOCKED && (weekNotOpenedYet || manualLocked || cdSubmitted);
+    const lockHT = !ADMIN_UNLOCKED && (weekNotOpenedYet || htSubmitted);
 
     const alertBox = document.getElementById('weekLockedAlert');
     const alertTxt = document.getElementById('weekLockedText');
     if (alertBox) {
-      alertBox.style.display = (manualLocked || (isLateRedFlag && !cdSubmitted) || cdSubmitted || htSubmitted) ? "flex" : "none";
+      alertBox.style.display = (weekNotOpenedYet || manualLocked || (isLateRedFlag && !cdSubmitted) || cdSubmitted || htSubmitted) ? "flex" : "none";
     }
     if (alertTxt) {
-      if (manualLocked && !htSubmitted) {
+      if (weekNotOpenedYet) {
+        alertTxt.innerText = `⛔ Tuần ${tuan} CHƯA ĐẾN THỨ SÁU (${getWeekFridayOpenDateStr(tuan)}) nên cổng báo điểm chưa mở. Nếu lớp nộp muộn tuần trước, bấm nút bên phải để quay về đúng tuần báo điểm!`;
+      } else if (manualLocked && !htSubmitted) {
         alertTxt.innerText = `🔒 Tuần ${tuan} đã KHÓA SỔ cột Điểm cờ đỏ; cột Điểm học tập của lớp ${lop} vẫn đang MỞ để GVCN/lớp nhập bổ sung khi có kết quả.`;
       } else if (manualLocked && htSubmitted) {
         alertTxt.innerText = `🔒 Tuần ${tuan} đã KHÓA SỔ Cờ đỏ và lớp ${lop} đã chốt Điểm học tập (${currentHocTap}đ). Nếu cần điều chỉnh, liên hệ Đoàn trường.`;
       } else if (isLateRedFlag && !cdSubmitted) {
         alertTxt.innerText = alreadyPenalized
-          ? `⚠️ Đã qua 23:00 Thứ Bảy: Lớp ${lop} đã ghi nhận mức trừ -1đ nộp muộn Tuần ${tuan} (hệ thống không trừ thêm lần 2).`
-          : `⚠️ Đã qua 23:00 Thứ Bảy: Lớp ${lop} vẫn nhập được Điểm cờ đỏ nhưng hệ thống sẽ TỰ ĐỘNG TRỪ -1 ĐIỂM (tối đa 1 lần/tuần) do nộp muộn.`;
+          ? `⚠️ Đã qua 23:00 Thứ Bảy: Lớp ${lop} vẫn nhập bổ sung được Điểm cờ đỏ Tuần ${tuan}; mức trừ -1đ nộp muộn đã được ghi nhận trước đó (hệ thống không trừ thêm lần 2).`
+          : `⚠️ Đã qua 23:00 Thứ Bảy: Lớp ${lop} vẫn tự nhập bổ sung được Điểm cờ đỏ Tuần ${tuan}, hệ thống sẽ TỰ ĐỘNG TRỪ -1 ĐIỂM (1 lần duy nhất) do nộp muộn.`;
       } else if (cdSubmitted && htSubmitted) {
         alertTxt.innerText = `🔒 Lớp ${lop} đã hoàn tất & chốt đủ Điểm cờ đỏ và Điểm học tập Tuần ${tuan}. Nếu sai sót, liên hệ Đoàn trường để đính chính!`;
       } else if (cdSubmitted && !htSubmitted) {
@@ -1124,9 +1198,13 @@
     if (btnSubEl && !IS_SUBMITTING_SCORES) {
       btnSubEl.disabled = !allowSubmit;
       btnSubEl.style.opacity = allowSubmit ? "1" : "0.55";
-      btnSubEl.innerHTML = allowSubmit
-        ? `📤 Gửi báo điểm Cờ đỏ & Học tập của lớp <span id="lblSubmitLop">${lop}</span>`
-        : `🔒 Đã chốt / khóa mục báo điểm của lớp <span id="lblSubmitLop">${lop}</span>`;
+      if (weekNotOpenedYet) {
+        btnSubEl.innerHTML = `⏳ Tuần ${tuan} mở từ ${getWeekFridayOpenDateStr(tuan)} (chưa thể gửi)`;
+      } else if (allowSubmit) {
+        btnSubEl.innerHTML = `📤 Gửi báo điểm Cờ đỏ & Học tập của lớp <span id="lblSubmitLop">${lop}</span>`;
+      } else {
+        btnSubEl.innerHTML = `🔒 Đã chốt / khóa mục báo điểm của lớp <span id="lblSubmitLop">${lop}</span>`;
+      }
     }
 
     const bothLogs = [...cLogs, ...hLogs];
@@ -1135,19 +1213,23 @@
       histBox.innerHTML = `<div style="color:#64748b; padding:12px; text-align:center;">Lớp ${lop} chưa gửi báo điểm Cờ đỏ & Học tập cho Tuần ${tuan} (Điểm học tập chưa báo đang tính 0đ).</div>`;
       return;
     }
-    histBox.innerHTML = bothLogs.map(e => `
+    histBox.innerHTML = bothLogs.map(e => {
+      const localStamp = getLocalSubmitStamp(tuan, lop, e.nguon === 'Cờ đỏ' ? 'CD' : 'HT');
+      const displayTime = localStamp || e.ngayGhi || '';
+      return `
       <div class="log-item">
         <div>
           <span style="font-size:11.5px; font-weight:700; padding:2px 7px; border-radius:6px; background:#dcfce7; color:#166534;">${e.nguon}</span>
           <span style="font-weight:600; margin-left:6px;">${e.noiDung}</span>
-          ${e.ngayGhi ? `<small style="color:#64748b; margin-left:6px;">(${e.ngayGhi})</small>` : ''}
+          ${displayTime && !String(e.noiDung || '').includes(displayTime) ? `<small style="color:#0369a1; font-weight:600; margin-left:6px;">[Gửi lúc: ${displayTime}]</small>` : ''}
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
           <b style="color:#0369a1;">${e.nguon === 'Cờ đỏ' ? currentCoDo + '/80đ' : currentHocTap + '/20đ'}</b>
           ${ADMIN_UNLOCKED ? `<button class="btn-del" onclick="delEntry('${e.id}')">✕</button>` : ''}
         </div>
       </div>
-    `).join('');
+    `;
+    }).join('');
   }
 
   function pickReportClass(lop) {
@@ -1159,9 +1241,14 @@
   async function submitClassScores() {
     if (IS_SUBMITTING_SCORES) return;
 
-    const tuan = Number(document.getElementById('selWeek').value || getAutoCurrentWeek());
-    const autoW = getAutoCurrentWeek();
+    const tuan = Number(document.getElementById('selWeek').value || getDefaultReportWeek());
+    const defW = getDefaultReportWeek();
     const lop = String(document.getElementById('cbLop').value || "").trim().toUpperCase();
+
+    if (!ADMIN_UNLOCKED && !isWeekOpenForReport(tuan)) {
+      return alert(`⛔ Tuần ${tuan} chưa mở báo điểm (chỉ mở từ 00:00 ${getWeekFridayOpenDateStr(tuan)}). Vui lòng chọn đúng tuần báo điểm hiện hành (Tuần ${defW})!`);
+    }
+
     const manualLocked = isManualWeekLocked(tuan);
     const isLateRedFlag = isPastRedFlagSaturday23h(tuan);
 
@@ -1198,25 +1285,27 @@
       return alert(`Vui lòng nhập Điểm học tập hợp lệ từ 0 đến ${MAX_HOCTAP} điểm!`);
     }
 
+    const submitStamp = formatNowTimestampVN();
     const alreadyHasLatePenalty = hasLateRedFlagPenaltyRecorded(tuan, lop);
     const isLateRedFlagTrigger = hasInputCD && isLateRedFlag && !ADMIN_UNLOCKED;
     const applyLatePenalty = isLateRedFlagTrigger && !alreadyHasLatePenalty;
-    const latePenaltyReason = "Tự động trừ điểm nộp muộn điểm cờ đỏ sau 23:00 Thứ Bảy (-1đ)";
+    const latePenaltyReason = `Tự động trừ điểm nộp muộn điểm cờ đỏ sau 23:00 Thứ Bảy (-1đ) [Gửi lúc ${submitStamp}]`;
 
     const diffCD = Number((scoreCD - MAX_CODO).toFixed(2));
     const diffHT = Number((scoreHT - MAX_HOCTAP).toFixed(2));
 
     const noiDungCD = note
-      ? `Cán bộ lớp báo điểm cờ đỏ${isLateRedFlagTrigger ? ' (nộp muộn sau 23h T7)' : ''}: ${scoreCD}/${MAX_CODO}đ — ${note}`
-      : `Cán bộ lớp báo điểm cờ đỏ${isLateRedFlagTrigger ? ' (nộp muộn sau 23h T7)' : ''}: ${scoreCD}/${MAX_CODO}đ`;
+      ? `Cán bộ lớp báo điểm cờ đỏ${isLateRedFlagTrigger ? ' (nộp muộn sau 23h T7)' : ''}: ${scoreCD}/${MAX_CODO}đ — ${note} [Gửi lúc ${submitStamp}]`
+      : `Cán bộ lớp báo điểm cờ đỏ${isLateRedFlagTrigger ? ' (nộp muộn sau 23h T7)' : ''}: ${scoreCD}/${MAX_CODO}đ [Gửi lúc ${submitStamp}]`;
     const noiDungHT = note
-      ? `GVCN / lớp bổ sung điểm học tập: ${scoreHT}/${MAX_HOCTAP}đ — ${note}`
-      : `GVCN / lớp bổ sung điểm học tập: ${scoreHT}/${MAX_HOCTAP}đ`;
+      ? `GVCN / lớp bổ sung điểm học tập: ${scoreHT}/${MAX_HOCTAP}đ — ${note} [Gửi lúc ${submitStamp}]`
+      : `GVCN / lớp bổ sung điểm học tập: ${scoreHT}/${MAX_HOCTAP}đ [Gửi lúc ${submitStamp}]`;
 
     const summaryParts = [];
     summaryParts.push(`• Tuần thi đua: TUẦN ${tuan} (${getWeekDateRange(tuan)})`);
-    if (tuan !== autoW) {
-      summaryParts.push(`🚨 CHÚ Ý LỆCH TUẦN: Tuần đang chọn là Tuần ${tuan}, KHÁC với tuần hiện tại (Tuần ${autoW})!`);
+    summaryParts.push(`• Thời điểm hệ thống ghi nhận: ${submitStamp}`);
+    if (tuan !== defW) {
+      summaryParts.push(`🚨 CHÚ Ý LỆCH TUẦN: Tuần đang chọn là Tuần ${tuan}, KHÁC với tuần báo điểm hiện hành (Tuần ${defW})!`);
     }
     if (hasInputCD) summaryParts.push(`• Điểm cờ đỏ: ${scoreCD}/${MAX_CODO}đ`);
     if (applyLatePenalty) summaryParts.push(`• Tự động trừ điểm nộp muộn (sau 23:00 Thứ Bảy): -1đ (chỉ trừ 1 lần/tuần)`);
@@ -1227,7 +1316,7 @@
     const okConfirm = confirm(
       `Xác nhận gửi và chốt báo điểm cho lớp ${lop} — TUẦN ${tuan}?\n\n` +
       summaryParts.join("\n") +
-      `\n\n⚠️ Lưu ý: Sau khi bấm OK, các mục đã gửi sẽ tự động KHÓA CHỐT (cán bộ lớp không thể tự sửa lại).`
+      `\n\n⚠️ Lưu ý: Hệ thống tự động lưu dấu thời gian gửi (${submitStamp}) và KHÓA CHỐT các mục đã gửi.`
     );
     if (!okConfirm) return;
 
@@ -1241,9 +1330,10 @@
     try {
       let resOk = true;
       if (hasInputCD) {
+        saveLocalSubmitStamp(tuan, lop, 'CD', submitStamp);
         const payloadCD = existingCD
-          ? { action: "updateEntry", id: existingCD.id, tuan, lop, nguon: "Cờ đỏ", hoTenHS: "", noiDung: noiDungCD, soLuong: 1, diemDonVi: diffCD }
-          : { action: "addEntry", tuan, lop, nguon: "Cờ đỏ", hoTenHS: "", noiDung: noiDungCD, soLuong: 1, diemDonVi: diffCD };
+          ? { action: "updateEntry", id: existingCD.id, tuan, lop, nguon: "Cờ đỏ", hoTenHS: "", noiDung: noiDungCD, soLuong: 1, diemDonVi: diffCD, thoiGianGui: submitStamp }
+          : { action: "addEntry", tuan, lop, nguon: "Cờ đỏ", hoTenHS: "", noiDung: noiDungCD, soLuong: 1, diemDonVi: diffCD, thoiGianGui: submitStamp };
         const resCD = await postApi(payloadCD);
         resOk = resOk && (resCD && resCD.success);
 
@@ -1257,16 +1347,18 @@
             hoTenHS: "",
             noiDung: latePenaltyReason,
             soLuong: 1,
-            diemDonVi: -1
+            diemDonVi: -1,
+            thoiGianGui: submitStamp
           });
           resOk = resOk && (resLate && resLate.success);
         }
       }
 
       if (hasInputHT) {
+        saveLocalSubmitStamp(tuan, lop, 'HT', submitStamp);
         const payloadHT = existingHT
-          ? { action: "updateEntry", id: existingHT.id, tuan, lop, nguon: "Điểm học tập", hoTenHS: "", noiDung: noiDungHT, soLuong: 1, diemDonVi: diffHT }
-          : { action: "addEntry", tuan, lop, nguon: "Điểm học tập", hoTenHS: "", noiDung: noiDungHT, soLuong: 1, diemDonVi: diffHT };
+          ? { action: "updateEntry", id: existingHT.id, tuan, lop, nguon: "Điểm học tập", hoTenHS: "", noiDung: noiDungHT, soLuong: 1, diemDonVi: diffHT, thoiGianGui: submitStamp }
+          : { action: "addEntry", tuan, lop, nguon: "Điểm học tập", hoTenHS: "", noiDung: noiDungHT, soLuong: 1, diemDonVi: diffHT, thoiGianGui: submitStamp };
         const resHT = await postApi(payloadHT);
         resOk = resOk && (resHT && resHT.success);
       }
@@ -1288,7 +1380,7 @@
             soLuong: 1,
             diemDonVi: diffCD,
             thanhTien: diffCD,
-            ngayGhi: ""
+            ngayGhi: submitStamp
           });
           if (applyLatePenalty) {
             STATE.logs.push({
@@ -1301,7 +1393,7 @@
               soLuong: 1,
               diemDonVi: -1,
               thanhTien: -1,
-              ngayGhi: ""
+              ngayGhi: submitStamp
             });
           }
         }
@@ -1316,14 +1408,14 @@
             soLuong: 1,
             diemDonVi: diffHT,
             thanhTien: diffHT,
-            ngayGhi: ""
+            ngayGhi: submitStamp
           });
         }
         try { localStorage.setItem(CACHE_KEY, JSON.stringify(STATE)); } catch (e) {}
         document.getElementById('cbReporterNote').value = "";
         renderAll();
       }
-      alert(`✅ Đã ghi nhận báo điểm lớp ${lop} Tuần ${tuan}:
+      alert(`✅ Đã ghi nhận báo điểm lớp ${lop} Tuần ${tuan} lúc ${submitStamp}:
 - Điểm cờ đỏ: ${hasInputCD ? scoreCD : existingCDVal}/${MAX_CODO}đ${applyLatePenalty ? ' (Tự động trừ -1đ do nộp muộn sau 23:00 Thứ Bảy)' : ''}
 - Điểm học tập: ${hasInputHT ? scoreHT : existingHTVal}/${MAX_HOCTAP}đ`);
       if (resOk) {
@@ -1338,7 +1430,7 @@
   }
 
   function renderClassLogs() {
-    const tuan = Number(document.getElementById('selWeek').value || 11);
+    const tuan = Number(document.getElementById('selWeek').value || getDefaultReportWeek());
     const lop = document.getElementById('inLop').value;
     document.getElementById('lblCurLop').innerText = lop;
     document.getElementById('lblCurWeek').innerText = `Tuần ${tuan}`;
@@ -1349,13 +1441,18 @@
       box.innerHTML = `<div style="text-align:center; color:#64748b; padding:18px;">Lớp ${lop} chưa có mục điểm nào được ghi trong Tuần ${tuan}.</div>`;
       return;
     }
-    box.innerHTML = list.map(e => `
+    box.innerHTML = list.map(e => {
+      const localStamp = e.nguon === 'Cờ đỏ'
+        ? getLocalSubmitStamp(tuan, lop, 'CD')
+        : (e.nguon === 'Điểm học tập' ? getLocalSubmitStamp(tuan, lop, 'HT') : '');
+      const stampText = localStamp || e.ngayGhi || '';
+      return `
       <div class="log-item">
         <div>
           <span style="font-size:11.5px; font-weight:700; padding:2px 7px; border-radius:6px; background:#e2e8f0;">${e.nguon}</span>
           ${e.hoTenHS ? `<b style="margin-left:6px; color:#0369a1;">[${e.hoTenHS}]</b>` : ''}
           <span style="font-weight:500; margin-left:6px;">${e.noiDung} (SL: ${e.soLuong})</span>
-          ${e.ngayGhi ? `<small style="color:#64748b; margin-left:6px;">(${e.ngayGhi})</small>` : ''}
+          ${stampText && !String(e.noiDung || '').includes(stampText) ? `<small style="color:#64748b; margin-left:6px;">(${stampText})</small>` : ''}
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
           <b style="color:${e.thanhTien >= 0 ? '#15803d' : '#b91c1c'};">${e.thanhTien >= 0 ? '+' + e.thanhTien : e.thanhTien}đ</b>
@@ -1363,7 +1460,8 @@
           ${ADMIN_UNLOCKED ? `<button class="btn-del" title="Xóa" onclick="delEntry('${e.id}')">✕</button>` : ''}
         </div>
       </div>
-    `).join('');
+    `;
+    }).join('');
   }
 
   function startEditEntry(id) {
@@ -1423,8 +1521,8 @@
 
   async function saveEntry() {
     if (!ADMIN_UNLOCKED) return;
-    const tuan = Number(document.getElementById('selWeek').value || 11);
-    const autoW = getAutoCurrentWeek();
+    const tuan = Number(document.getElementById('selWeek').value || getDefaultReportWeek());
+    const defW = getDefaultReportWeek();
     const lop = document.getElementById('inLop').value;
     const nguon = document.getElementById('inNguon').value;
     const soLuong = Math.max(1, Number(document.getElementById('inQty').value || 1));
@@ -1434,8 +1532,8 @@
 
     if (!noiDung || isNaN(rawPts) || rawPts === 0) return alert("Vui lòng nhập đầy đủ mức điểm và nội dung!");
 
-    if (tuan !== autoW) {
-      const okWeek = confirm(`⚠️ CẢNH BÁO LỆCH TUẦN: Bạn đang lưu mục "${nguon}" cho lớp ${lop} vào TUẦN ${tuan} (${getWeekDateRange(tuan)}), khác với tuần hiện tại (Tuần ${autoW}).\n\nBấm OK nếu chắc chắn muốn lưu vào Tuần ${tuan}!`);
+    if (tuan !== defW) {
+      const okWeek = confirm(`⚠️ CẢNH BÁO LỆCH TUẦN: Bạn đang lưu mục "${nguon}" cho lớp ${lop} vào TUẦN ${tuan} (${getWeekDateRange(tuan)}), khác với tuần báo điểm hiện hành (Tuần ${defW}).\n\nBấm OK nếu chắc chắn muốn lưu vào Tuần ${tuan}!`);
       if (!okWeek) return;
     }
 
@@ -1511,7 +1609,7 @@
 
   async function saveBienBan() {
     if (!ADMIN_UNLOCKED) return;
-    const tuan = Number(document.getElementById('selWeek').value || 11);
+    const tuan = Number(document.getElementById('selWeek').value || getDefaultReportWeek());
     const hoTen = document.getElementById('bbHoTen').value.trim();
     const lop = document.getElementById('bbLop').value;
     const ngayBB = document.getElementById('bbNgay').value.trim();
@@ -1550,7 +1648,7 @@
 
   async function saveWeekMeta() {
     if (!ADMIN_UNLOCKED) return;
-    const tuan = Number(document.getElementById('selWeek').value || getAutoCurrentWeek());
+    const tuan = Number(document.getElementById('selWeek').value || getDefaultReportWeek());
     const danhGiaTuan = document.getElementById('txtDanhGiaTuan').value.trim();
     try {
       const res = await postApi({ action: "saveWeekMeta", tuan, danhGiaTuan });
@@ -1569,7 +1667,7 @@
 
   async function exportFullWeekExcel() {
     if (!RANKED_LIST.length) return alert("Chưa có dữ liệu!");
-    const tuan = Number(document.getElementById('selWeek').value || 11);
+    const tuan = Number(document.getElementById('selWeek').value || getDefaultReportWeek());
     const rangeStr = getWeekDateRange(tuan);
     const weekNoteExact = getWeekComment(tuan);
     const wb = XLSX.utils.book_new();
