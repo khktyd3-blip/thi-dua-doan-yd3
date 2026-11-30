@@ -214,7 +214,7 @@
         📝 Cổng báo điểm thi đua tuần dành cho cán bộ 30 lớp (<span id="lblReportWeek">Tuần 11</span>)
       </div>
       <div style="font-size:13px; color:#475569; margin-bottom:12px;">
-        Hạn nộp <b>Điểm cờ đỏ (0 – 80đ)</b>: trước <b>23:00 Thứ Bảy</b> hàng tuần (nộp muộn tự động trừ <b>-1đ</b>). <b>Điểm học tập (0 – 20đ)</b> vẫn nhập bổ sung được khi có kết quả sau khi khóa sổ cờ đỏ/tuần (không trừ muộn). Mỗi mục đã gửi sẽ tự khóa chốt.
+        Hạn nộp <b>Điểm cờ đỏ (0 – 80đ)</b>: trước <b>23:00 Thứ Bảy</b> hàng tuần (nộp muộn tự động trừ tối đa 1 lần <b>-1đ</b>/tuần). <b>Điểm học tập (0 – 20đ)</b> vẫn nhập bổ sung được khi có kết quả sau khi khóa sổ cờ đỏ/tuần (không trừ muộn). Mỗi mục đã gửi sẽ tự khóa chốt.
       </div>
       <div id="weekLockedAlert" style="display:none; background:#fef9c3; border:1.5px solid #eab308; color:#854d0e; padding:12px 14px; border-radius:10px; margin-bottom:12px; font-weight:700; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <span id="weekLockedText">🔒 Đã qua 23:00 Thứ Bảy — cột Điểm cờ đỏ đã khóa. Cột Điểm học tập vẫn mở để bổ sung khi có kết quả.</span>
@@ -247,7 +247,7 @@
       </div>
 
       <div id="cbLivePreview" style="background:#f1f5f9; border:1px dashed #94a3b8; border-radius:8px; padding:8px 12px; margin-bottom:12px; font-size:13px; color:#334155;">
-        💡 Từ <b>Tuần 12</b>: nộp <b>Điểm cờ đỏ</b> sau <b>23:00 Thứ Bảy</b> vẫn nhập được nhưng hệ thống tự động trừ <b>-1 điểm</b> (quên/báo điểm muộn); <b>Điểm học tập</b> GVCN/lớp vẫn nhập bổ sung được sau khi khóa sổ tuần và không tính trừ điểm.
+        💡 Từ <b>Tuần 12</b>: nộp <b>Điểm cờ đỏ</b> sau <b>23:00 Thứ Bảy</b> vẫn nhập được nhưng hệ thống tự động trừ tối đa 1 lần <b>-1 điểm</b>/tuần (quên/báo điểm muộn); <b>Điểm học tập</b> GVCN/lớp vẫn nhập bổ sung được sau khi khóa sổ tuần và không tính trừ điểm.
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:10px;">
         <button class="btn-primary" id="btnSubmitClassCoDo" onclick="submitClassScores()" style="width:100%; padding:12px;">
@@ -384,6 +384,7 @@
   const MAX_CODO = 80;
   const MAX_HOCTAP = 20;
   const CACHE_KEY = "yd3_doan_state_cache_v7";
+  const LATE_CD_PENALTY_PREFIX = "yd3_doan_late_cd_penalized_";
 
   function isPastRedFlagSaturday23h(tuan) {
     const w = Number(tuan);
@@ -423,6 +424,33 @@
   }
   function setAdminPin(newPin) {
     localStorage.setItem("yd3_doan_admin_pin", newPin);
+  }
+
+  function hasLateRedFlagPenaltyRecorded(tuan, lop) {
+    const w = Number(tuan);
+    const cls = String(lop || "").trim().toUpperCase();
+    const inLogs = (STATE.logs || []).some(l => {
+      if (Number(l.tuan) !== w || String(l.lop || "").trim().toUpperCase() !== cls) return false;
+      if (l.nguon === "Không báo điểm") return true;
+      if (l.nguon === "Điểm trừ") {
+        const desc = String(l.noiDung || "").toLowerCase();
+        if (desc.includes("nộp muộn điểm cờ đỏ") || desc.includes("không báo điểm") || desc.includes("nộp sổ cờ đỏ, điểm muộn")) {
+          return true;
+        }
+      }
+      return false;
+    });
+    if (inLogs) return true;
+    try {
+      if (localStorage.getItem(`${LATE_CD_PENALTY_PREFIX}${w}_${cls}`) === "1") return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function markLateRedFlagPenaltyRecorded(tuan, lop) {
+    try {
+      localStorage.setItem(`${LATE_CD_PENALTY_PREFIX}${Number(tuan)}_${String(lop || "").trim().toUpperCase()}`, "1");
+    } catch (e) {}
   }
 
   const PRESETS = {
@@ -488,13 +516,14 @@
   let ADMIN_UNLOCKED = false;
   let EDITING_ID = null;
   let EDITING_BB_ROW = null;
+  let IS_SUBMITTING_SCORES = false;
 
   let AUTO_SYNC_TIMER = null;
   let IS_SYNCING_SILENT = false;
 
   async function runSilentSync() {
     if (document.visibilityState !== "visible") return;
-    if (IS_SYNCING_SILENT) return;
+    if (IS_SYNCING_SILENT || IS_SUBMITTING_SCORES) return;
     if (EDITING_ID || EDITING_BB_ROW) return;
     const activeTag = document.activeElement ? document.activeElement.tagName : "";
     if (activeTag === "INPUT" || activeTag === "TEXTAREA") return;
@@ -1059,9 +1088,9 @@
 
     const manualLocked = isManualWeekLocked(tuan);
     const isLateRedFlag = isPastRedFlagSaturday23h(tuan);
+    const alreadyPenalized = hasLateRedFlagPenaltyRecorded(tuan, lop);
 
     const lockCD = !ADMIN_UNLOCKED && (manualLocked || cdSubmitted);
-    // Điểm học tập vẫn mở nhập bổ sung ngay cả khi tuần đã khóa sổ (chỉ khóa nếu lớp đã gửi điểm học tập)
     const lockHT = !ADMIN_UNLOCKED && htSubmitted;
 
     const alertBox = document.getElementById('weekLockedAlert');
@@ -1075,13 +1104,15 @@
       } else if (manualLocked && htSubmitted) {
         alertTxt.innerText = `🔒 Tuần ${tuan} đã KHÓA SỔ Cờ đỏ và lớp ${lop} đã chốt Điểm học tập (${currentHocTap}đ). Nếu cần điều chỉnh, liên hệ Đoàn trường.`;
       } else if (isLateRedFlag && !cdSubmitted) {
-        alertTxt.innerText = `⚠️ Đã qua 23:00 Thứ Bảy: Lớp ${lop} vẫn nhập được Điểm cờ đỏ nhưng hệ thống sẽ TỰ ĐỘNG TRỪ -1 ĐIỂM do nộp muộn (nếu chỉ bổ sung Điểm học tập thì không bị trừ).`;
+        alertTxt.innerText = alreadyPenalized
+          ? `⚠️ Đã qua 23:00 Thứ Bảy: Lớp ${lop} đã ghi nhận mức trừ -1đ nộp muộn Tuần ${tuan} (hệ thống không trừ thêm lần 2).`
+          : `⚠️ Đã qua 23:00 Thứ Bảy: Lớp ${lop} vẫn nhập được Điểm cờ đỏ nhưng hệ thống sẽ TỰ ĐỘNG TRỪ -1 ĐIỂM (tối đa 1 lần/tuần) do nộp muộn.`;
       } else if (cdSubmitted && htSubmitted) {
         alertTxt.innerText = `🔒 Lớp ${lop} đã hoàn tất & chốt đủ Điểm cờ đỏ và Điểm học tập Tuần ${tuan}. Nếu sai sót, liên hệ Đoàn trường để đính chính!`;
       } else if (cdSubmitted && !htSubmitted) {
         alertTxt.innerText = `✅ Lớp ${lop} đã chốt Điểm cờ đỏ (${currentCoDo}đ). Ô Điểm học tập vẫn đang mở để bổ sung khi có kết quả.`;
       } else if (!cdSubmitted && htSubmitted) {
-        alertTxt.innerText = `✅ Lớp ${lop} đã chốt Điểm học tập (${currentHocTap}đ). Ô Điểm cờ đỏ vẫn đang mở${isLateRedFlag ? ' (nộp muộn sau 23h T7 tự trừ -1đ)' : ''}.`;
+        alertTxt.innerText = `✅ Lớp ${lop} đã chốt Điểm học tập (${currentHocTap}đ). Ô Điểm cờ đỏ vẫn đang mở${isLateRedFlag ? ' (nộp muộn sau 23h T7 tự trừ tối đa 1 lần -1đ)' : ''}.`;
       }
     }
 
@@ -1090,7 +1121,7 @@
     const allowSubmit = !lockCD || !lockHT;
     document.getElementById('cbReporterNote').disabled = !allowSubmit;
     const btnSubEl = document.getElementById('btnSubmitClassCoDo');
-    if (btnSubEl) {
+    if (btnSubEl && !IS_SUBMITTING_SCORES) {
       btnSubEl.disabled = !allowSubmit;
       btnSubEl.style.opacity = allowSubmit ? "1" : "0.55";
       btnSubEl.innerHTML = allowSubmit
@@ -1126,9 +1157,11 @@
   }
 
   async function submitClassScores() {
+    if (IS_SUBMITTING_SCORES) return;
+
     const tuan = Number(document.getElementById('selWeek').value || getAutoCurrentWeek());
     const autoW = getAutoCurrentWeek();
-    const lop = document.getElementById('cbLop').value;
+    const lop = String(document.getElementById('cbLop').value || "").trim().toUpperCase();
     const manualLocked = isManualWeekLocked(tuan);
     const isLateRedFlag = isPastRedFlagSaturday23h(tuan);
 
@@ -1165,21 +1198,17 @@
       return alert(`Vui lòng nhập Điểm học tập hợp lệ từ 0 đến ${MAX_HOCTAP} điểm!`);
     }
 
-    const applyLatePenalty = hasInputCD && isLateRedFlag && !ADMIN_UNLOCKED;
+    const alreadyHasLatePenalty = hasLateRedFlagPenaltyRecorded(tuan, lop);
+    const isLateRedFlagTrigger = hasInputCD && isLateRedFlag && !ADMIN_UNLOCKED;
+    const applyLatePenalty = isLateRedFlagTrigger && !alreadyHasLatePenalty;
     const latePenaltyReason = "Tự động trừ điểm nộp muộn điểm cờ đỏ sau 23:00 Thứ Bảy (-1đ)";
-    const alreadyHasLatePenalty = (STATE.logs || []).some(l =>
-      Number(l.tuan) === tuan &&
-      String(l.lop || "").trim().toUpperCase() === lop &&
-      l.nguon === "Điểm trừ" &&
-      String(l.noiDung || "").includes("nộp muộn điểm cờ đỏ")
-    );
 
     const diffCD = Number((scoreCD - MAX_CODO).toFixed(2));
     const diffHT = Number((scoreHT - MAX_HOCTAP).toFixed(2));
 
     const noiDungCD = note
-      ? `Cán bộ lớp báo điểm cờ đỏ${applyLatePenalty ? ' (nộp muộn sau 23h T7)' : ''}: ${scoreCD}/${MAX_CODO}đ — ${note}`
-      : `Cán bộ lớp báo điểm cờ đỏ${applyLatePenalty ? ' (nộp muộn sau 23h T7)' : ''}: ${scoreCD}/${MAX_CODO}đ`;
+      ? `Cán bộ lớp báo điểm cờ đỏ${isLateRedFlagTrigger ? ' (nộp muộn sau 23h T7)' : ''}: ${scoreCD}/${MAX_CODO}đ — ${note}`
+      : `Cán bộ lớp báo điểm cờ đỏ${isLateRedFlagTrigger ? ' (nộp muộn sau 23h T7)' : ''}: ${scoreCD}/${MAX_CODO}đ`;
     const noiDungHT = note
       ? `GVCN / lớp bổ sung điểm học tập: ${scoreHT}/${MAX_HOCTAP}đ — ${note}`
       : `GVCN / lớp bổ sung điểm học tập: ${scoreHT}/${MAX_HOCTAP}đ`;
@@ -1190,7 +1219,8 @@
       summaryParts.push(`🚨 CHÚ Ý LỆCH TUẦN: Tuần đang chọn là Tuần ${tuan}, KHÁC với tuần hiện tại (Tuần ${autoW})!`);
     }
     if (hasInputCD) summaryParts.push(`• Điểm cờ đỏ: ${scoreCD}/${MAX_CODO}đ`);
-    if (applyLatePenalty) summaryParts.push(`• Tự động trừ điểm nộp muộn (sau 23:00 Thứ Bảy): -1đ`);
+    if (applyLatePenalty) summaryParts.push(`• Tự động trừ điểm nộp muộn (sau 23:00 Thứ Bảy): -1đ (chỉ trừ 1 lần/tuần)`);
+    else if (isLateRedFlagTrigger && alreadyHasLatePenalty) summaryParts.push(`• Mức trừ nộp muộn (-1đ) của lớp đã được ghi nhận trước đó trong tuần (không trừ thêm)`);
     if (hasInputHT) summaryParts.push(`• Điểm học tập: ${scoreHT}/${MAX_HOCTAP}đ`);
     if (note) summaryParts.push(`• Ghi chú: ${note}`);
 
@@ -1201,9 +1231,11 @@
     );
     if (!okConfirm) return;
 
+    IS_SUBMITTING_SCORES = true;
     const btn = document.getElementById('btnSubmitClassCoDo');
     if (btn) {
       btn.disabled = true;
+      btn.style.opacity = "0.6";
       btn.innerHTML = `⏳ Đang gửi báo điểm lớp <span id="lblSubmitLop">${lop}</span>...`;
     }
     try {
@@ -1215,7 +1247,8 @@
         const resCD = await postApi(payloadCD);
         resOk = resOk && (resCD && resCD.success);
 
-        if (applyLatePenalty && !alreadyHasLatePenalty) {
+        if (applyLatePenalty && !hasLateRedFlagPenaltyRecorded(tuan, lop)) {
+          markLateRedFlagPenaltyRecorded(tuan, lop);
           const resLate = await postApi({
             action: "addEntry",
             tuan,
@@ -1257,7 +1290,7 @@
             thanhTien: diffCD,
             ngayGhi: ""
           });
-          if (applyLatePenalty && !alreadyHasLatePenalty) {
+          if (applyLatePenalty) {
             STATE.logs.push({
               id: `W${tuan}_${lop}_LATE_CD`,
               tuan: tuan,
@@ -1294,15 +1327,12 @@
 - Điểm cờ đỏ: ${hasInputCD ? scoreCD : existingCDVal}/${MAX_CODO}đ${applyLatePenalty ? ' (Tự động trừ -1đ do nộp muộn sau 23:00 Thứ Bảy)' : ''}
 - Điểm học tập: ${hasInputHT ? scoreHT : existingHTVal}/${MAX_HOCTAP}đ`);
       if (resOk) {
-        loadData(false);
+        await loadData(false);
       }
     } catch (e) {
       alert("Lỗi kết nối: " + e.message);
     } finally {
-      if (btn) {
-        btn.disabled = false;
-        btn.innerHTML = `📤 Gửi báo điểm Cờ đỏ & Học tập của lớp <span id="lblSubmitLop">${lop}</span>`;
-      }
+      IS_SUBMITTING_SCORES = false;
       renderClassReportForm();
     }
   }
