@@ -412,12 +412,13 @@
     }
   }
 
+  // Tuần w mở cổng báo điểm từ 00:00 Thứ Sáu của tuần w
   function isWeekOpenForReport(tuan) {
     const w = Number(tuan);
     if (!w || w < 1) return false;
-    const week1Start = new Date(2026, 8, 7, 0, 0, 0, 0);
+    const week1Start = new Date(2026, 8, 7, 0, 0, 0, 0); // Thứ Hai 07/09/2026
     const fri00h = new Date(week1Start.getTime());
-    fri00h.setDate(fri00h.getDate() + (w - 1) * 7 + 4);
+    fri00h.setDate(fri00h.getDate() + (w - 1) * 7 + 4); // Thứ Sáu của tuần w
     fri00h.setHours(0, 0, 0, 0);
     return new Date() >= fri00h;
   }
@@ -432,6 +433,7 @@
     return `Thứ Sáu ${dd}/${mm}`;
   }
 
+  // Tuần báo điểm mặc định: nếu tuần lịch hiện tại chưa đến Thứ Sáu thì tự động trỏ về tuần trước (w - 1)
   function getDefaultReportWeek() {
     const calW = getAutoCurrentWeek();
     if (calW > 1 && !isWeekOpenForReport(calW)) {
@@ -440,13 +442,14 @@
     return calW;
   }
 
+  // Sau 23:00 Thứ Bảy của tuần w (từ Tuần 12 trở đi): nộp điểm cờ đỏ muộn tự động trừ -1đ
   function isPastRedFlagSaturday23h(tuan) {
     const w = Number(tuan);
     if (!w || w < 12) return false;
-    const week1Start = new Date(2026, 8, 7, 0, 0, 0, 0);
+    const week1Start = new Date(2026, 8, 7, 0, 0, 0, 0); // Thứ Hai 07/09/2026
     const sat23h = new Date(week1Start.getTime());
-    sat23h.setDate(sat23h.getDate() + (w - 1) * 7 + 5);
-    sat23h.setHours(23, 0, 0, 0);
+    sat23h.setDate(sat23h.getDate() + (w - 1) * 7 + 5); // Thứ Bảy của tuần w
+    sat23h.setHours(23, 0, 0, 0); // 23:00 Thứ Bảy
     return new Date() >= sat23h;
   }
 
@@ -826,8 +829,33 @@
     return w;
   }
 
+  function isWeekAutoLockedWhenComplete(tuan) {
+    const w = Number(tuan);
+    const clsList = Array.isArray(STATE.classes) && STATE.classes.length ? STATE.classes : [];
+    if (clsList.length < 30) return false;
+    const wLogs = (STATE.logs || []).filter(l => Number(l.tuan) === w);
+
+    const hasValidCoDo = (clsName) => {
+      const clsCd = wLogs.filter(l => String(l.lop || "").trim().toUpperCase() === clsName && l.nguon === "Cờ đỏ");
+      if (!clsCd.length) return false;
+      const delta = clsCd.reduce((s, l) => s + toNum(l.thanhTien), 0);
+      const val = Number(Math.max(0, Math.min(MAX_CODO, MAX_CODO + delta)).toFixed(2));
+      return val > 0;
+    };
+
+    const hasValidHocTap = (clsName) => {
+      const clsHt = wLogs.filter(l => String(l.lop || "").trim().toUpperCase() === clsName && l.nguon === "Điểm học tập");
+      if (!clsHt.length) return false;
+      const delta = clsHt.reduce((s, l) => s + toNum(l.thanhTien), 0);
+      const val = Number(Math.max(0, Math.min(MAX_HOCTAP, MAX_HOCTAP + delta)).toFixed(2));
+      return val > 0;
+    };
+
+    return clsList.every(cls => hasValidCoDo(cls) && hasValidHocTap(cls));
+  }
+
   function isWeekLocked(tuan) {
-    return isManualWeekLocked(tuan);
+    return isManualWeekLocked(tuan) || isWeekAutoLockedWhenComplete(tuan);
   }
 
   function isRedFlagColumnLocked(tuan) {
@@ -959,6 +987,8 @@
     let statusLabel = '';
     if (!opened) {
       statusLabel = `⏳ CHƯA MỞ BÁO ĐIỂM (Mở từ 00:00 ${getWeekFridayOpenDateStr(tuan)})`;
+    } else if (isWeekAutoLockedWhenComplete(tuan)) {
+      statusLabel = '🔒 ĐỦ 30/30 LỚP (CỜ ĐỎ & HỌC TẬP) • TỰ KHÓA SỔ BÁO ĐIỂM';
     } else if (allLocked) {
       statusLabel = '🔒 ĐÃ KHÓA SỔ CỜ ĐỎ • HỌC TẬP VẪN MỞ';
     } else if (isLateCD) {
@@ -1217,20 +1247,23 @@
 
     const weekNotOpenedYet = !ADMIN_UNLOCKED && !isWeekOpenForReport(tuan);
     const manualLocked = isManualWeekLocked(tuan);
+    const autoLockedComplete = isWeekAutoLockedWhenComplete(tuan);
     const isLateRedFlag = isPastRedFlagSaturday23h(tuan);
     const alreadyPenalized = hasLateRedFlagPenaltyRecorded(tuan, lop);
 
-    const lockCD = !ADMIN_UNLOCKED && (weekNotOpenedYet || manualLocked || cdSubmitted);
-    const lockHT = !ADMIN_UNLOCKED && (weekNotOpenedYet || htSubmitted);
+    const lockCD = !ADMIN_UNLOCKED && (weekNotOpenedYet || manualLocked || autoLockedComplete || cdSubmitted);
+    const lockHT = !ADMIN_UNLOCKED && (weekNotOpenedYet || autoLockedComplete || htSubmitted);
 
     const alertBox = document.getElementById('weekLockedAlert');
     const alertTxt = document.getElementById('weekLockedText');
     if (alertBox) {
-      alertBox.style.display = (weekNotOpenedYet || manualLocked || (isLateRedFlag && !cdSubmitted) || cdSubmitted || htSubmitted) ? "flex" : "none";
+      alertBox.style.display = (weekNotOpenedYet || manualLocked || autoLockedComplete || (isLateRedFlag && !cdSubmitted) || cdSubmitted || htSubmitted) ? "flex" : "none";
     }
     if (alertTxt) {
       if (weekNotOpenedYet) {
         alertTxt.innerText = `⛔ Tuần ${tuan} CHƯA ĐẾN THỨ SÁU (${getWeekFridayOpenDateStr(tuan)}) nên cổng báo điểm chưa mở. Nếu lớp nộp muộn tuần trước, bấm nút bên phải để quay về đúng tuần báo điểm!`;
+      } else if (autoLockedComplete) {
+        alertTxt.innerText = `🔒 Tuần ${tuan} đã ghi nhận đủ Điểm cờ đỏ và Điểm học tập của cả 30 lớp — cổng báo điểm tuần này đã tự khóa sổ. Liên hệ Quản trị nếu cần đính chính.`;
       } else if (manualLocked && !htSubmitted) {
         alertTxt.innerText = `🔒 Tuần ${tuan} đã KHÓA SỔ cột Điểm cờ đỏ; cột Điểm học tập của lớp ${lop} vẫn đang MỞ để GVCN/lớp nhập bổ sung khi có kết quả.`;
       } else if (manualLocked && htSubmitted) {
@@ -1309,6 +1342,10 @@
     }
 
     const manualLocked = isManualWeekLocked(tuan);
+    const autoLockedComplete = isWeekAutoLockedWhenComplete(tuan);
+    if (!ADMIN_UNLOCKED && autoLockedComplete) {
+      return alert(`🔒 Tuần ${tuan} đã đủ Điểm cờ đỏ và Điểm học tập của 30 lớp nên cổng báo điểm đã tự khóa sổ!`);
+    }
     const isLateRedFlag = isPastRedFlagSaturday23h(tuan);
 
     const existingCD = (STATE.logs || []).find(l => Number(l.tuan) === tuan && String(l.lop || "").trim().toUpperCase() === lop && l.nguon === "Cờ đỏ");
