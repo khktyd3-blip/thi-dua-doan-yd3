@@ -412,13 +412,12 @@
     }
   }
 
-  // Tuần w mở cổng báo điểm từ 00:00 Thứ Sáu của tuần w
   function isWeekOpenForReport(tuan) {
     const w = Number(tuan);
     if (!w || w < 1) return false;
-    const week1Start = new Date(2026, 8, 7, 0, 0, 0, 0); // Thứ Hai 07/09/2026
+    const week1Start = new Date(2026, 8, 7, 0, 0, 0, 0);
     const fri00h = new Date(week1Start.getTime());
-    fri00h.setDate(fri00h.getDate() + (w - 1) * 7 + 4); // Thứ Sáu của tuần w
+    fri00h.setDate(fri00h.getDate() + (w - 1) * 7 + 4);
     fri00h.setHours(0, 0, 0, 0);
     return new Date() >= fri00h;
   }
@@ -433,7 +432,6 @@
     return `Thứ Sáu ${dd}/${mm}`;
   }
 
-  // Tuần báo điểm mặc định: nếu tuần lịch hiện tại chưa đến Thứ Sáu thì tự động trỏ về tuần trước (w - 1)
   function getDefaultReportWeek() {
     const calW = getAutoCurrentWeek();
     if (calW > 1 && !isWeekOpenForReport(calW)) {
@@ -442,14 +440,13 @@
     return calW;
   }
 
-  // Sau 23:00 Thứ Bảy của tuần w (từ Tuần 12 trở đi): nộp điểm cờ đỏ muộn tự động trừ -1đ
   function isPastRedFlagSaturday23h(tuan) {
     const w = Number(tuan);
     if (!w || w < 12) return false;
-    const week1Start = new Date(2026, 8, 7, 0, 0, 0, 0); // Thứ Hai 07/09/2026
+    const week1Start = new Date(2026, 8, 7, 0, 0, 0, 0);
     const sat23h = new Date(week1Start.getTime());
-    sat23h.setDate(sat23h.getDate() + (w - 1) * 7 + 5); // Thứ Bảy của tuần w
-    sat23h.setHours(23, 0, 0, 0); // 23:00 Thứ Bảy
+    sat23h.setDate(sat23h.getDate() + (w - 1) * 7 + 5);
+    sat23h.setHours(23, 0, 0, 0);
     return new Date() >= sat23h;
   }
 
@@ -1032,8 +1029,9 @@
       if (ng) stamp = ng;
     }
 
+    const hasValidCd = cdLogs.some(l => (MAX_CODO + toNum(l.thanhTien)) > 0);
     const isLate = lateLogs.length > 0 || cdLogs.some(l => String(l.noiDung || "").toLowerCase().includes("nộp muộn"));
-    const isKhongBao = logs.some(l => l.nguon === "Không báo điểm");
+    const isKhongBao = !hasValidCd && logs.some(l => l.nguon === "Không báo điểm");
     return {
       stamp,
       isLate,
