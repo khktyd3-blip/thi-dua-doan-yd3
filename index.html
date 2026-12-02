@@ -374,13 +374,13 @@
       </div>
       <div style="margin-top:14px; padding-top:14px; border-top:1.5px dashed #cbd5e1;">
         <div style="font-weight:800; font-size:14px; color:#7f1d1d; margin-bottom:6px;">
-          ⚡ Nhập nhanh hàng loạt (1 lớp — nhiều học sinh — nhiều lỗi: 1 lần dán đẩy hết lên App & Sheet)
+          ⚡ Nhập nhanh hàng loạt (Tự nhận diện nhiều lớp — nhiều HS — nhiều lỗi & điểm trừ: 1 lần dán đẩy lên App & Sheet)
         </div>
         <div style="font-size:12.5px; color:#475569; margin-bottom:8px;">
-          Dán trực tiếp từ Zalo, Word hoặc Excel (mỗi dòng 1 học sinh, không cần gõ điểm trừ). Hỗ trợ mọi kiểu viết tự nhiên:
-          <br>• <i>Nguyễn Văn A - sử dụng điện thoại</i> &nbsp;|&nbsp; <i>Trần Thị B: đi muộn, sai đồng phục</i> (tự tách 2 lỗi) &nbsp;|&nbsp; <i>Lê Văn C | không mũ bảo hiểm</i>
+          Dán trực tiếp danh sách nhiều lớp hoặc 1 lớp từ Zalo, Word, Excel (không cần gõ điểm trừ). Hệ thống tự bắt mã lớp (<b>10A1..12A10</b>), tách nhiều lỗi trên cùng 1 dòng và tự tính điểm trừ:
+          <br>• <i>10A7 - Nguyễn Văn A: sử dụng điện thoại, đi muộn</i> &nbsp;|&nbsp; <i>Lớp 10A8: Trần Thị B - sai đồng phục</i> &nbsp;|&nbsp; <i>11A2 | Lê Văn C | không mũ bảo hiểm</i>
         </div>
-        <textarea id="inBulkLines" rows="5" class="w-100" oninput="previewBulkEntries()" placeholder="1. Nguyễn Văn A - sử dụng điện thoại&#10;2. Trần Thị B: đi muộn, sai đồng phục&#10;3. Lê Văn C - không mũ bảo hiểm&#10;4. Phạm Thị D - vi phạm thẻ HS"></textarea>
+        <textarea id="inBulkLines" rows="5" class="w-100" oninput="previewBulkEntries()" placeholder="10A7 - Nguyễn Văn A: sử dụng điện thoại, đi muộn&#10;10A8 - Trần Thị B - sai đồng phục&#10;11A2 - Lê Văn C - không mũ bảo hiểm&#10;12A1 - Phạm Thị D - vi phạm thẻ HS"></textarea>
         <div id="bulkPreviewBox" style="display:none; margin-top:8px; background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:10px;">
           <div id="bulkPreviewSummary" style="font-weight:700; font-size:13px; color:#0f172a; margin-bottom:6px;"></div>
           <div style="overflow-x:auto;">
@@ -388,9 +388,10 @@
               <thead>
                 <tr>
                   <th style="width:6%">STT</th>
-                  <th style="width:26%; text-align:left;">Học sinh</th>
-                  <th style="width:46%; text-align:left;">Lỗi tự nhận diện</th>
-                  <th style="width:22%">Mức trừ tự động</th>
+                  <th style="width:12%">Lớp</th>
+                  <th style="width:24%; text-align:left;">Học sinh</th>
+                  <th style="width:38%; text-align:left;">Lỗi tự nhận diện</th>
+                  <th style="width:20%">Điểm trừ tự động</th>
                 </tr>
               </thead>
               <tbody id="tbodyBulkPreview"></tbody>
@@ -398,7 +399,7 @@
           </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-          <button type="button" class="btn-success" id="btnSaveBulk" onclick="saveBulkEntries()" style="flex:1;">⚡ Xác nhận đẩy tất cả lỗi lên App & Sheet (lớp <span id="lblBulkLop">10A1</span>)</button>
+          <button type="button" class="btn-success" id="btnSaveBulk" onclick="saveBulkEntries()" style="flex:1;">⚡ Xác nhận đẩy tất cả lỗi lên App & Sheet</button>
           <button type="button" class="btn-ref" onclick="fillBulkSample()">📋 Điền mẫu thử</button>
           <button type="button" class="btn-secondary" onclick="clearBulkBox()">🗑️ Xóa ô dán</button>
         </div>
@@ -1651,7 +1652,7 @@
   function fillBulkSample() {
     const el = document.getElementById('inBulkLines');
     if (el) {
-      el.value = "1. Nguyễn Văn A - sử dụng điện thoại\n2. Trần Thị B: đi muộn, sai đồng phục\n3. Lê Văn C - không mũ bảo hiểm\n4. Phạm Thị D - vi phạm thẻ HS";
+      el.value = "10A7 - Nguyễn Văn A: sử dụng điện thoại, đi muộn\n10A8 - Trần Thị B - sai đồng phục\n11A2 - Lê Văn C - không mũ bảo hiểm\n12A1 - Phạm Thị D - vi phạm thẻ HS";
       previewBulkEntries();
     }
   }
@@ -1661,6 +1662,14 @@
     if (el) el.value = "";
     const box = document.getElementById('bulkPreviewBox');
     if (box) box.style.display = "none";
+  }
+
+  function extractClassCodeFromText(text, fallbackClass) {
+    const m = String(text || "").toUpperCase().match(/\b(1[0-2]A(?:10|[1-9]))\b/);
+    if (m && m[1] && STATE.classes.includes(m[1])) {
+      return { lop: m[1], matched: m[1] };
+    }
+    return { lop: fallbackClass, matched: "" };
   }
 
   function inferPointsFromViolationText(text) {
@@ -1696,59 +1705,81 @@
     return -0.25;
   }
 
-  function parseBulkViolationLines(rawBlock, tuan, lop) {
+  function parseBulkViolationLines(rawBlock, tuan, defaultLop) {
     const lines = String(rawBlock || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
     const parsedItems = [];
+    let currentSectionClass = defaultLop;
 
     for (let rawLine of lines) {
       rawLine = rawLine.replace(/^(?:[-•*+]\s*|\d+[.)]\s*)/, "").trim();
       if (!rawLine) continue;
 
+      const clsCheck = extractClassCodeFromText(rawLine, currentSectionClass);
+      const lineLop = clsCheck.lop;
+      if (clsCheck.matched) {
+        currentSectionClass = clsCheck.matched;
+      }
+
+      // Nếu dòng chỉ là tiêu đề lớp (VD: "Lớp 10A8:" hoặc "10A8") thì cập nhật lớp hiện hành cho các dòng sau
+      const strippedHeader = rawLine
+        .replace(/^(?:chi\s*đoàn|lớp)\s*/i, "")
+        .replace(new RegExp(`^${lineLop}\\b`, "i"), "")
+        .replace(/^[:–—|-]+\s*/, "")
+        .trim();
+      if (clsCheck.matched && !strippedHeader) {
+        continue;
+      }
+
+      const workLine = clsCheck.matched ? strippedHeader : rawLine;
       let hoTenHS = "";
       let violationPart = "";
       let explicitPts = null;
 
-      if (rawLine.includes("\t")) {
-        const cols = rawLine.split("\t").map(s => s.trim());
-        if (cols.length >= 3) {
-          hoTenHS = cols[0];
-          violationPart = cols[1];
-          const p = Number(String(cols[2]).replace(",", ".").replace("đ", "").trim());
+      if (workLine.includes("\t")) {
+        const cols = workLine.split("\t").map(s => s.trim()).filter(Boolean);
+        const maybeCls = cols.length ? extractClassCodeFromText(cols[0], "") : { matched: "" };
+        const cleanCols = maybeCls.matched ? cols.slice(1) : cols;
+        if (cleanCols.length >= 3) {
+          hoTenHS = cleanCols[0];
+          violationPart = cleanCols[1];
+          const p = Number(String(cleanCols[2]).replace(",", ".").replace("đ", "").trim());
           if (!isNaN(p) && p !== 0) explicitPts = p;
-        } else if (cols.length === 2) {
-          const p = Number(String(cols[1]).replace(",", ".").replace("đ", "").trim());
+        } else if (cleanCols.length === 2) {
+          const p = Number(String(cleanCols[1]).replace(",", ".").replace("đ", "").trim());
           if (!isNaN(p) && p !== 0) {
-            violationPart = cols[0];
+            violationPart = cleanCols[0];
             explicitPts = p;
           } else {
-            hoTenHS = cols[0];
-            violationPart = cols[1];
+            hoTenHS = cleanCols[0];
+            violationPart = cleanCols[1];
           }
-        } else {
-          violationPart = cols[0];
+        } else if (cleanCols.length === 1) {
+          violationPart = cleanCols[0];
         }
-      } else if (rawLine.includes("|")) {
-        const cols = rawLine.split("|").map(s => s.trim());
-        if (cols.length >= 3) {
-          hoTenHS = cols[0];
-          violationPart = cols[1];
-          const p = Number(String(cols[2]).replace(",", ".").replace("đ", "").trim());
+      } else if (workLine.includes("|")) {
+        const cols = workLine.split("|").map(s => s.trim()).filter(Boolean);
+        const maybeCls = cols.length ? extractClassCodeFromText(cols[0], "") : { matched: "" };
+        const cleanCols = maybeCls.matched ? cols.slice(1) : cols;
+        if (cleanCols.length >= 3) {
+          hoTenHS = cleanCols[0];
+          violationPart = cleanCols[1];
+          const p = Number(String(cleanCols[2]).replace(",", ".").replace("đ", "").trim());
           if (!isNaN(p) && p !== 0) explicitPts = p;
-        } else if (cols.length === 2) {
-          const p = Number(String(cols[1]).replace(",", ".").replace("đ", "").trim());
+        } else if (cleanCols.length === 2) {
+          const p = Number(String(cleanCols[1]).replace(",", ".").replace("đ", "").trim());
           if (!isNaN(p) && p !== 0) {
-            violationPart = cols[0];
+            violationPart = cleanCols[0];
             explicitPts = p;
           } else {
-            hoTenHS = cols[0];
-            violationPart = cols[1];
+            hoTenHS = cleanCols[0];
+            violationPart = cleanCols[1];
           }
-        } else {
-          violationPart = cols[0];
+        } else if (cleanCols.length === 1) {
+          violationPart = cleanCols[0];
         }
       } else {
-        const mColon = rawLine.match(/^([^:–—-]+?)\s*[:–—-]\s*(.+)$/);
-        const mParen = !mColon ? rawLine.match(/^([^(]+?)\s*\(([^)]+)\)\s*$/) : null;
+        const mColon = workLine.match(/^([^:–—-]+?)\s*[:–—-]\s*(.+)$/);
+        const mParen = !mColon ? workLine.match(/^([^(]+?)\s*\(([^)]+)\)\s*$/) : null;
         if (mColon) {
           const left = mColon[1].trim();
           const right = mColon[2].trim();
@@ -1764,7 +1795,7 @@
           hoTenHS = mParen[1].trim();
           violationPart = mParen[2].trim();
         } else {
-          violationPart = rawLine;
+          violationPart = workLine;
         }
       }
 
@@ -1783,7 +1814,7 @@
         const noiDungClean = vText.charAt(0).toUpperCase() + vText.slice(1);
         parsedItems.push({
           tuan,
-          lop,
+          lop: lineLop,
           nguon,
           hoTenHS,
           noiDung: noiDungClean,
@@ -1816,13 +1847,15 @@
       return;
     }
 
+    const distinctClasses = [...new Set(items.map(it => it.lop))];
     const totalDelta = Number(items.reduce((s, it) => s + Number(it.diemDonVi || 0), 0).toFixed(2));
-    sumEl.innerHTML = `📋 Hệ thống nhận diện được <b>${items.length} lỗi</b> cho lớp <b>${lop}</b> (Tuần ${tuan}) • Tổng điều chỉnh: <b style="color:${totalDelta < 0 ? '#b91c1c' : '#15803d'};">${totalDelta > 0 ? '+' + totalDelta : totalDelta}đ</b>`;
+    sumEl.innerHTML = `📋 Hệ thống nhận diện được <b>${items.length} lỗi</b> trên <b>${distinctClasses.length} lớp</b> (${distinctClasses.join(", ")}) — Tuần ${tuan} • Tổng điều chỉnh: <b style="color:${totalDelta < 0 ? '#b91c1c' : '#15803d'};">${totalDelta > 0 ? '+' + totalDelta : totalDelta}đ</b>`;
 
     const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     tbody.innerHTML = items.map((it, idx) => `
       <tr>
         <td>${idx + 1}</td>
+        <td><b>${esc(it.lop)}</b></td>
         <td style="text-align:left; font-weight:600;">${esc(it.hoTenHS || "(Cả lớp)")}</td>
         <td style="text-align:left;">${esc(it.noiDung)}</td>
         <td style="font-weight:700; color:${it.diemDonVi < 0 ? '#b91c1c' : '#15803d'};">${it.diemDonVi > 0 ? '+' + it.diemDonVi : it.diemDonVi}đ</td>
@@ -1844,13 +1877,14 @@
     if (!parsedItems.length) return alert("Không đọc được dòng lỗi hợp lệ nào!");
 
     if (tuan !== defW) {
-      const okW = confirm(`⚠️ Bạn đang nhập ${parsedItems.length} mục cho lớp ${lop} vào TUẦN ${tuan} (khác tuần báo điểm hiện hành Tuần ${defW}). Bấm OK để tiếp tục.`);
+      const okW = confirm(`⚠️ Bạn đang nhập ${parsedItems.length} mục vào TUẦN ${tuan} (khác tuần báo điểm hiện hành Tuần ${defW}). Bấm OK để tiếp tục.`);
       if (!okW) return;
     }
 
+    const distinctClasses = [...new Set(parsedItems.map(it => it.lop))];
     const totalDelta = Number(parsedItems.reduce((s, it) => s + Number(it.diemDonVi || 0), 0).toFixed(2));
     const okConfirm = confirm(
-      `Xác nhận đẩy ${parsedItems.length} lỗi của lớp ${lop} (Tuần ${tuan}) lên App & Google Sheets?\n` +
+      `Xác nhận đẩy ${parsedItems.length} lỗi trên ${distinctClasses.length} lớp (${distinctClasses.join(", ")}) — Tuần ${tuan} lên App & Google Sheets?\n` +
       `Tổng điểm trừ/cộng: ${totalDelta > 0 ? '+' + totalDelta : totalDelta}đ`
     );
     if (!okConfirm) return;
@@ -1871,11 +1905,11 @@
       }
       clearBulkBox();
       await loadData(false);
-      alert(`✅ Đã ghi nhận ${okCount}/${parsedItems.length} lỗi của lớp ${lop} (Tuần ${tuan}) lên App và Google Sheets!`);
+      alert(`✅ Đã ghi nhận ${okCount}/${parsedItems.length} lỗi (${distinctClasses.join(", ")}) — Tuần ${tuan} lên App và Google Sheets!`);
     } catch (e) {
       alert("Lỗi khi lưu hàng loạt: " + e.message);
     } finally {
-      if (btnBulk) { btnBulk.disabled = false; btnBulk.innerHTML = `⚡ Xác nhận đẩy tất cả lỗi lên App & Sheet (lớp <span id="lblBulkLop">${lop}</span>)`; }
+      if (btnBulk) { btnBulk.disabled = false; btnBulk.innerText = "⚡ Xác nhận đẩy tất cả lỗi lên App & Sheet"; }
     }
   }
 
