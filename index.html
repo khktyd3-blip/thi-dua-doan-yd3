@@ -1652,7 +1652,7 @@
   function fillBulkSample() {
     const el = document.getElementById('inBulkLines');
     if (el) {
-      el.value = "10A7 - Nguyễn Văn A: sử dụng điện thoại, đi muộn\n10A8 - Trần Thị B - sai đồng phục\n11A2 - Lê Văn C - không mũ bảo hiểm\n12A1 - Phạm Thị D - vi phạm thẻ HS";
+      el.value = "Vũ Thế Anh\t10A8\tKhông mũ, Đăng video\nLê Minh Hiệp\t10A9\tKhông mũ, Đăng video\nNguyễn Việt Anh\t11A7\tHút thuốc lá, Đăng lên mạng, Không hợp tác, Quần rách\nĐường Văn Toàn\t12A7\tĐi xe phân khối lớn";
       previewBulkEntries();
     }
   }
@@ -1664,29 +1664,37 @@
     if (box) box.style.display = "none";
   }
 
-  function extractClassCodeFromText(text, fallbackClass) {
+  function matchClassToken(text) {
     const m = String(text || "").toUpperCase().match(/\b(1[0-2]A(?:10|[1-9]))\b/);
     if (m && m[1] && STATE.classes.includes(m[1])) {
-      return { lop: m[1], matched: m[1] };
+      return m[1];
     }
-    return { lop: fallbackClass, matched: "" };
+    return "";
+  }
+
+  function extractClassCodeFromText(text, fallbackClass) {
+    const matched = matchClassToken(text);
+    return { lop: matched || fallbackClass, matched: matched };
   }
 
   function inferPointsFromViolationText(text) {
     const raw = String(text || "").trim();
     const low = raw.toLowerCase();
 
-    const mPts = low.match(/([+-]?\d+(?:[.,]\d+)?)\s*đ/);
+    // 1. Nếu có ghi rõ số điểm kèm "đ" hoặc dấu +/- rõ ràng ở cuối (VD: -1đ, -0.25đ)
+    const mPts = low.match(/(?:^|[\s(])([+-]?\d+(?:[.,]\d+)?)\s*đ(?=$|[\s)])/);
     if (mPts && mPts[1]) {
       const val = Number(mPts[1].replace(",", "."));
       if (!isNaN(val) && val !== 0) return val;
     }
 
+    // 2. Đối chiếu trực tiếp với các mức điểm và lỗi trong PRESETS["Điểm trừ"]
     const minusPresets = PRESETS["Điểm trừ"] || [];
-    for (const p of minusPresets) {
+    const sortedPresets = [...minusPresets].sort((a, b) => Number(a.pts) - Number(b.pts));
+    for (const p of sortedPresets) {
       const cleanLabel = String(p.label || "").replace(/\s*\([^)]*\)$/, "").trim().toLowerCase();
       if (!cleanLabel) continue;
-      if (low === cleanLabel || cleanLabel.includes(low) || low.includes(cleanLabel)) {
+      if (low === cleanLabel || low.includes(cleanLabel)) {
         return Number(p.pts);
       }
       const tokens = cleanLabel.split(/[-–—:;()/,]+/).map(t => t.trim()).filter(t => t.length >= 4);
@@ -1695,12 +1703,51 @@
       }
     }
 
+    // 3. Đối chiếu từ khóa lỗi đặc thù
     if (low.includes("đánh nhau") || low.includes("thuốc lá điện tử") || low.includes("cả chi đoàn không nộp")) return -5;
     if (low.includes("thuốc lá")) return -3;
-    if (low.includes("mũ bảo hiểm") || low.includes("mô tô") || low.includes("không hợp tác") || low.includes("video") || low.includes("hình ảnh cá nhân")) return -2;
-    if (low.includes("điện thoại") || low.includes("nghỉ học không phép") || low.includes("báo cáo sai") || low.includes("nộp sổ") || low.includes("muộn sổ") || low.includes("gian lận")) return -1;
-    if (low.includes("giày") || low.includes("dép") || low.includes("xếp xe") || low.includes("gửi xe") || low.includes("son") || low.includes("tóc") || low.includes("móng") || low.includes("khuyên") || low.includes("bỏ giờ")) return -0.5;
-    if (low.includes("đi xe") || low.includes("đi muộn") || low.includes("sai cổng") || low.includes("đồng phục") || low.includes("đồ ăn") || low.includes("vệ sinh") || low.includes("thẻ") || low.includes("sơ vin") || low.includes("quần rách") || low.includes("ghế")) return -0.25;
+    if (
+      low.includes("mũ bảo hiểm") ||
+      low.includes("không mũ") ||
+      low.includes("mô tô") ||
+      low.includes("phân khối") ||
+      low.includes("không hợp tác") ||
+      low.includes("video") ||
+      low.includes("hình ảnh cá nhân") ||
+      low.includes("đăng lên mạng") ||
+      low.includes("đăng mạng")
+    ) return -2;
+    if (
+      low.includes("điện thoại") ||
+      low.includes("nghỉ học không phép") ||
+      low.includes("báo cáo sai") ||
+      low.includes("nộp sổ") ||
+      low.includes("muộn sổ") ||
+      low.includes("gian lận")
+    ) return -1;
+    if (
+      low.includes("giày") ||
+      low.includes("dép") ||
+      low.includes("xếp xe") ||
+      low.includes("gửi xe") ||
+      low.includes("son") ||
+      low.includes("tóc") ||
+      low.includes("móng") ||
+      low.includes("khuyên") ||
+      low.includes("bỏ giờ")
+    ) return -0.5;
+    if (
+      low.includes("đi xe") ||
+      low.includes("đi muộn") ||
+      low.includes("sai cổng") ||
+      low.includes("đồng phục") ||
+      low.includes("đồ ăn") ||
+      low.includes("vệ sinh") ||
+      low.includes("thẻ") ||
+      low.includes("sơ vin") ||
+      low.includes("quần rách") ||
+      low.includes("ghế")
+    ) return -0.25;
 
     return -0.25;
   }
@@ -1714,70 +1761,105 @@
       rawLine = rawLine.replace(/^(?:[-•*+]\s*|\d+[.)]\s*)/, "").trim();
       if (!rawLine) continue;
 
-      const clsCheck = extractClassCodeFromText(rawLine, currentSectionClass);
-      const lineLop = clsCheck.lop;
-      if (clsCheck.matched) {
-        currentSectionClass = clsCheck.matched;
-      }
-
-      // Nếu dòng chỉ là tiêu đề lớp (VD: "Lớp 10A8:" hoặc "10A8") thì cập nhật lớp hiện hành cho các dòng sau
-      const strippedHeader = rawLine
-        .replace(/^(?:chi\s*đoàn|lớp)\s*/i, "")
-        .replace(new RegExp(`^${lineLop}\\b`, "i"), "")
-        .replace(/^[:–—|-]+\s*/, "")
-        .trim();
-      if (clsCheck.matched && !strippedHeader) {
-        continue;
-      }
-
-      const workLine = clsCheck.matched ? strippedHeader : rawLine;
       let hoTenHS = "";
+      let lineLop = currentSectionClass;
       let violationPart = "";
       let explicitPts = null;
 
-      if (workLine.includes("\t")) {
-        const cols = workLine.split("\t").map(s => s.trim()).filter(Boolean);
-        const maybeCls = cols.length ? extractClassCodeFromText(cols[0], "") : { matched: "" };
-        const cleanCols = maybeCls.matched ? cols.slice(1) : cols;
-        if (cleanCols.length >= 3) {
-          hoTenHS = cleanCols[0];
-          violationPart = cleanCols[1];
-          const p = Number(String(cleanCols[2]).replace(",", ".").replace("đ", "").trim());
+      if (rawLine.includes("\t")) {
+        const cols = rawLine.split("\t").map(s => s.trim());
+        const nonEmptyCols = cols.filter(Boolean);
+        const clsColIdx = cols.findIndex(c => Boolean(matchClassToken(c)));
+
+        if (clsColIdx !== -1) {
+          const detectedCls = matchClassToken(cols[clsColIdx]);
+          lineLop = detectedCls;
+          currentSectionClass = detectedCls;
+
+          const otherCols = cols.filter((_, idx) => idx !== clsColIdx).map(s => s.trim()).filter(Boolean);
+          if (otherCols.length >= 2) {
+            const lastVal = Number(String(otherCols[otherCols.length - 1]).replace(",", ".").replace("đ", "").trim());
+            if (!isNaN(lastVal) && lastVal !== 0 && otherCols.length >= 3) {
+              hoTenHS = otherCols[0];
+              violationPart = otherCols.slice(1, -1).join(" - ");
+              explicitPts = lastVal;
+            } else {
+              hoTenHS = otherCols[0];
+              violationPart = otherCols.slice(1).join(", ");
+            }
+          } else if (otherCols.length === 1) {
+            violationPart = otherCols[0];
+          }
+        } else if (nonEmptyCols.length >= 3) {
+          hoTenHS = nonEmptyCols[0];
+          violationPart = nonEmptyCols[1];
+          const p = Number(String(nonEmptyCols[2]).replace(",", ".").replace("đ", "").trim());
           if (!isNaN(p) && p !== 0) explicitPts = p;
-        } else if (cleanCols.length === 2) {
-          const p = Number(String(cleanCols[1]).replace(",", ".").replace("đ", "").trim());
+        } else if (nonEmptyCols.length === 2) {
+          const p = Number(String(nonEmptyCols[1]).replace(",", ".").replace("đ", "").trim());
           if (!isNaN(p) && p !== 0) {
-            violationPart = cleanCols[0];
+            violationPart = nonEmptyCols[0];
             explicitPts = p;
           } else {
-            hoTenHS = cleanCols[0];
-            violationPart = cleanCols[1];
+            hoTenHS = nonEmptyCols[0];
+            violationPart = nonEmptyCols[1];
           }
-        } else if (cleanCols.length === 1) {
-          violationPart = cleanCols[0];
+        } else if (nonEmptyCols.length === 1) {
+          violationPart = nonEmptyCols[0];
         }
-      } else if (workLine.includes("|")) {
-        const cols = workLine.split("|").map(s => s.trim()).filter(Boolean);
-        const maybeCls = cols.length ? extractClassCodeFromText(cols[0], "") : { matched: "" };
-        const cleanCols = maybeCls.matched ? cols.slice(1) : cols;
-        if (cleanCols.length >= 3) {
-          hoTenHS = cleanCols[0];
-          violationPart = cleanCols[1];
-          const p = Number(String(cleanCols[2]).replace(",", ".").replace("đ", "").trim());
+      } else if (rawLine.includes("|")) {
+        const cols = rawLine.split("|").map(s => s.trim());
+        const clsColIdx = cols.findIndex(c => Boolean(matchClassToken(c)));
+        if (clsColIdx !== -1) {
+          const detectedCls = matchClassToken(cols[clsColIdx]);
+          lineLop = detectedCls;
+          currentSectionClass = detectedCls;
+          const otherCols = cols.filter((colVal, idx) => idx !== clsColIdx && colVal !== "");
+          if (otherCols.length >= 2) {
+            const lastVal = Number(String(otherCols[otherCols.length - 1]).replace(",", ".").replace("đ", "").trim());
+            if (!isNaN(lastVal) && lastVal !== 0 && otherCols.length >= 3) {
+              hoTenHS = otherCols[0];
+              violationPart = otherCols.slice(1, -1).join(" - ");
+              explicitPts = lastVal;
+            } else {
+              hoTenHS = otherCols[0];
+              violationPart = otherCols.slice(1).join(", ");
+            }
+          } else if (otherCols.length === 1) {
+            violationPart = otherCols[0];
+          }
+        } else if (cols.length >= 3) {
+          hoTenHS = cols[0];
+          violationPart = cols[1];
+          const p = Number(String(cols[2]).replace(",", ".").replace("đ", "").trim());
           if (!isNaN(p) && p !== 0) explicitPts = p;
-        } else if (cleanCols.length === 2) {
-          const p = Number(String(cleanCols[1]).replace(",", ".").replace("đ", "").trim());
+        } else if (cols.length === 2) {
+          const p = Number(String(cols[1]).replace(",", ".").replace("đ", "").trim());
           if (!isNaN(p) && p !== 0) {
-            violationPart = cleanCols[0];
+            violationPart = cols[0];
             explicitPts = p;
           } else {
-            hoTenHS = cleanCols[0];
-            violationPart = cleanCols[1];
+            hoTenHS = cols[0];
+            violationPart = cols[1];
           }
-        } else if (cleanCols.length === 1) {
-          violationPart = cleanCols[0];
+        } else {
+          violationPart = cols[0];
         }
       } else {
+        const clsCheck = extractClassCodeFromText(rawLine, currentSectionClass);
+        lineLop = clsCheck.lop;
+        if (clsCheck.matched) {
+          currentSectionClass = clsCheck.matched;
+        }
+        const strippedHeader = rawLine
+          .replace(/^(?:chi\s*đoàn|lớp)\s*/i, "")
+          .replace(new RegExp(`\\b${lineLop}\\b`, "i"), "")
+          .replace(/^[:–—|-]+\s*/, "")
+          .trim();
+        if (clsCheck.matched && !strippedHeader) {
+          continue;
+        }
+        const workLine = clsCheck.matched ? strippedHeader : rawLine;
         const mColon = workLine.match(/^([^:–—-]+?)\s*[:–—-]\s*(.+)$/);
         const mParen = !mColon ? workLine.match(/^([^(]+?)\s*\(([^)]+)\)\s*$/) : null;
         if (mColon) {
