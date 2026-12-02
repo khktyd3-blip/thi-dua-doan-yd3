@@ -1652,7 +1652,7 @@
   function fillBulkSample() {
     const el = document.getElementById('inBulkLines');
     if (el) {
-      el.value = "Vũ Thế Anh\t10A8\tKhông mũ, Đăng video\nLê Minh Hiệp\t10A9\tKhông mũ, Đăng video\nNguyễn Việt Anh\t11A7\tHút thuốc lá, Đăng lên mạng, Không hợp tác, Quần rách\nĐường Văn Toàn\t12A7\tĐi xe phân khối lớn";
+      el.value = "Ngụy Đình Cường\t10A1\tĐi xe trong trường\nNguyễn Phúc Huy\t10A9\tCờ đỏ đi chấm muộn\nNgụy Anh Đức\t11A8\tĐi muộn - Đi sai cổng\nPhạm Thị Trâm Anh\t10A3\tSử dụng thuốc lá điếu\nNguyễn Khánh Nhi\t10A4\tKhông hợp tác với giáo viên, cờ đỏ, xung kích khi có yêu cầu.\nNguyễn Thị Bé Duyên\t10A4\tSai đồng phục - mang đồ ăn lên lớp";
       previewBulkEntries();
     }
   }
@@ -1677,79 +1677,166 @@
     return { lop: matched || fallbackClass, matched: matched };
   }
 
+  // Bảng quy chiếu chuẩn từng lỗi đơn lẻ (mỗi lỗi có mức điểm riêng theo bảng quy định, không cộng dồn)
+  const SINGLE_VIOLATION_RULES = [
+    // Mức -5đ
+    { pts: -5, keys: ["thuốc lá điện tử", "cả chi đoàn không nộp", "không thi... các công việc", "đánh nhau"] },
+    // Mức -3đ
+    { pts: -3, keys: ["sử dụng thuốc lá điếu", "hút thuốc lá", "thuốc lá"] },
+    // Mức -2đ
+    { pts: -2, keys: [
+      "không hợp tác với giáo viên, cờ đỏ, xung kích khi có yêu cầu",
+      "không hợp tác với giáo viên",
+      "không mũ bảo hiểm, không cài quai mũ",
+      "không mũ bảo hiểm",
+      "không cài quai mũ",
+      "không mũ",
+      "đi mô tô đi học",
+      "xe phân khối lớn",
+      "mô tô",
+      "xuất hiện video, hình ảnh của cá nhân trên internet",
+      "đăng tải lên tài khoản cá nhân",
+      "đăng video",
+      "đăng lên mạng",
+      "đăng mạng",
+      "hình ảnh cá nhân"
+    ] },
+    // Mức -1đ
+    { pts: -1, keys: [
+      "sử dụng điện thoại",
+      "dùng điện thoại",
+      "điện thoại",
+      "nghỉ học không phép",
+      "không có mặt ở vị trí tập trung",
+      "cán bộ lớp báo cáo sai",
+      "tập trung muộn",
+      "lớp tự ý rời bỏ vị trí tập trung",
+      "gian lận trong báo cáo, thi",
+      "gian lận",
+      "nộp sổ cờ đỏ, điểm muộn",
+      "nộp sổ cờ đỏ",
+      "điểm muộn"
+    ] },
+    // Mức -0.5đ
+    { pts: -0.5, keys: [
+      "vi phạm nội quy về: son-tóc-móng-khuyên",
+      "xếp xe lộn xộn - gửi xe ngoài cổng trường",
+      "xếp xe lộn xộn",
+      "gửi xe ngoài cổng trường",
+      "đi giày, dép sai quy định",
+      "đi giày sai quy định",
+      "đi dép sai quy định",
+      "giày, dép",
+      "bỏ giờ",
+      "son",
+      "tóc",
+      "móng",
+      "khuyên"
+    ] },
+    // Mức -0.25đ
+    { pts: -0.25, keys: [
+      "đi xe trong trường",
+      "cờ đỏ đi chấm muộn - xung kích đi làm nhiệm vụ muộn",
+      "cờ đỏ đi chấm muộn",
+      "xung kích đi làm nhiệm vụ muộn",
+      "đi muộn - đi sai cổng",
+      "đi muộn",
+      "đi sai cổng",
+      "sai đồng phục - mang đồ ăn lên lớp - vệ sinh bẩn",
+      "sai đồng phục - mang đồ ăn lên lớp",
+      "sai đồng phục",
+      "mang đồ ăn lên lớp",
+      "đồ ăn",
+      "vệ sinh bẩn",
+      "vệ sinh",
+      "vi phạm nội quy về thẻ hs",
+      "thẻ hs",
+      "vi phạm về nội quy sơ vin; quần rách",
+      "vi phạm về nội quy sơ vin",
+      "sơ vin",
+      "quần rách",
+      "vi phạm nội quy về ghế ngồi",
+      "hs ngồi không đúng vị trí",
+      "sai lớp",
+      "sai hàng",
+      "sai khoảng cách",
+      "ngồi ôm ấp nhau",
+      "hs xuống muộn",
+      "bỏ ghế lại sau khi tập trung",
+      "để ghế thất lạc",
+      "bị nhắc khi tập trung",
+      "tự ý ra ngoài không xin phép",
+      "ghế ngồi"
+    ] }
+  ];
+
   function inferPointsFromViolationText(text) {
     const raw = String(text || "").trim();
-    const low = raw.toLowerCase();
+    const low = raw.replace(/[.]+$/, "").trim().toLowerCase();
 
-    // 1. Nếu có ghi rõ số điểm kèm "đ" hoặc dấu +/- rõ ràng ở cuối (VD: -1đ, -0.25đ)
+    // 1. Nếu có ghi rõ số điểm kèm "đ" (VD: -1đ, -0.25đ)
     const mPts = low.match(/(?:^|[\s(])([+-]?\d+(?:[.,]\d+)?)\s*đ(?=$|[\s)])/);
     if (mPts && mPts[1]) {
       const val = Number(mPts[1].replace(",", "."));
       if (!isNaN(val) && val !== 0) return val;
     }
 
-    // 2. Đối chiếu trực tiếp với các mức điểm và lỗi trong PRESETS["Điểm trừ"]
+    // 2. Đối chiếu theo từng cụm từ khóa lỗi cụ thể (ưu tiên cụm dài/chính xác trước)
+    for (const grp of SINGLE_VIOLATION_RULES) {
+      const sortedKeys = [...grp.keys].sort((a, b) => b.length - a.length);
+      for (const k of sortedKeys) {
+        if (low === k || low.includes(k)) {
+          return Number(grp.pts);
+        }
+      }
+    }
+
+    // 3. Đối chiếu với PRESETS["Điểm trừ"]
     const minusPresets = PRESETS["Điểm trừ"] || [];
     const sortedPresets = [...minusPresets].sort((a, b) => Number(a.pts) - Number(b.pts));
     for (const p of sortedPresets) {
       const cleanLabel = String(p.label || "").replace(/\s*\([^)]*\)$/, "").trim().toLowerCase();
-      if (!cleanLabel) continue;
-      if (low === cleanLabel || low.includes(cleanLabel)) {
-        return Number(p.pts);
-      }
-      const tokens = cleanLabel.split(/[-–—:;()/,]+/).map(t => t.trim()).filter(t => t.length >= 4);
-      if (tokens.some(tk => low.includes(tk))) {
+      if (cleanLabel && (low === cleanLabel || low.includes(cleanLabel))) {
         return Number(p.pts);
       }
     }
 
-    // 3. Đối chiếu từ khóa lỗi đặc thù
-    if (low.includes("đánh nhau") || low.includes("thuốc lá điện tử") || low.includes("cả chi đoàn không nộp")) return -5;
-    if (low.includes("thuốc lá")) return -3;
-    if (
-      low.includes("mũ bảo hiểm") ||
-      low.includes("không mũ") ||
-      low.includes("mô tô") ||
-      low.includes("phân khối") ||
-      low.includes("không hợp tác") ||
-      low.includes("video") ||
-      low.includes("hình ảnh cá nhân") ||
-      low.includes("đăng lên mạng") ||
-      low.includes("đăng mạng")
-    ) return -2;
-    if (
-      low.includes("điện thoại") ||
-      low.includes("nghỉ học không phép") ||
-      low.includes("báo cáo sai") ||
-      low.includes("nộp sổ") ||
-      low.includes("muộn sổ") ||
-      low.includes("gian lận")
-    ) return -1;
-    if (
-      low.includes("giày") ||
-      low.includes("dép") ||
-      low.includes("xếp xe") ||
-      low.includes("gửi xe") ||
-      low.includes("son") ||
-      low.includes("tóc") ||
-      low.includes("móng") ||
-      low.includes("khuyên") ||
-      low.includes("bỏ giờ")
-    ) return -0.5;
-    if (
-      low.includes("đi xe") ||
-      low.includes("đi muộn") ||
-      low.includes("sai cổng") ||
-      low.includes("đồng phục") ||
-      low.includes("đồ ăn") ||
-      low.includes("vệ sinh") ||
-      low.includes("thẻ") ||
-      low.includes("sơ vin") ||
-      low.includes("quần rách") ||
-      low.includes("ghế")
-    ) return -0.25;
-
     return -0.25;
+  }
+
+  // Kiểm tra xem chuỗi lỗi có phải là 1 cụm lỗi đơn lẻ nguyên vẹn trong bảng quy định hay không
+  function isSingleExactViolationPhrase(phrase) {
+    const low = String(phrase || "").replace(/[.]+$/, "").trim().toLowerCase();
+    if (!low) return false;
+    for (const grp of SINGLE_VIOLATION_RULES) {
+      if (grp.keys.some(k => k === low)) return true;
+    }
+    const minusPresets = PRESETS["Điểm trừ"] || [];
+    return minusPresets.some(p => {
+      const cleanLabel = String(p.label || "").replace(/\s*\([^)]*\)$/, "").trim().toLowerCase();
+      return cleanLabel === low;
+    });
+  }
+
+  function splitMultipleViolationsIfAny(violationPart, explicitPts) {
+    const cleanPart = String(violationPart || "").trim();
+    if (!cleanPart) return [];
+    if (explicitPts !== null) return [cleanPart];
+    // Nếu nguyên cụm đã khớp đúng 1 lỗi trong bảng quy định thì giữ nguyên, không tách bừa
+    if (isSingleExactViolationPhrase(cleanPart)) return [cleanPart];
+
+    // Chỉ tách khi có nhiều lỗi phân tách bằng chấm phẩy hoặc phẩy và từng phần sau khi tách khớp với lỗi/từ khóa hợp lệ
+    if (/[;,]/.test(cleanPart)) {
+      const candidateParts = cleanPart.split(/[;,]+/).map(x => x.trim()).filter(Boolean);
+      if (candidateParts.length > 1) {
+        const allValid = candidateParts.every(cp => {
+          const low = cp.replace(/[.]+$/, "").trim().toLowerCase();
+          return isSingleExactViolationPhrase(low) || SINGLE_VIOLATION_RULES.some(g => g.keys.some(k => low.includes(k) || k.includes(low)));
+        });
+        if (allValid) return candidateParts;
+      }
+    }
+    return [cleanPart];
   }
 
   function parseBulkViolationLines(rawBlock, tuan, defaultLop) {
@@ -1883,9 +1970,7 @@
 
       if (!violationPart) continue;
 
-      const subViolations = (explicitPts === null && /[;,]/.test(violationPart))
-        ? violationPart.split(/[;,]+/).map(x => x.trim()).filter(Boolean)
-        : [violationPart];
+      const subViolations = splitMultipleViolationsIfAny(violationPart, explicitPts);
 
       for (const vText of subViolations) {
         const ptsRaw = (explicitPts !== null && !isNaN(explicitPts) && explicitPts !== 0)
