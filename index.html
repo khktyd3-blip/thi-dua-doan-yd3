@@ -477,7 +477,7 @@
   // Sau 23:00 Thứ Bảy của tuần w (từ Tuần 12 trở đi): nộp điểm cờ đỏ muộn tự động trừ -1đ
   function isPastRedFlagSaturday23h(tuan) {
     const w = Number(tuan);
-    if (!w || w < 12) return false;
+    if (!w || w < 1) return false;
     const week1Start = new Date(2026, 8, 7, 0, 0, 0, 0); // Thứ Hai 07/09/2026
     const sat23h = new Date(week1Start.getTime());
     sat23h.setDate(sat23h.getDate() + (w - 1) * 7 + 5); // Thứ Bảy của tuần w
@@ -523,7 +523,7 @@
       if (l.nguon === "Không báo điểm") return true;
       if (l.nguon === "Điểm trừ") {
         const desc = String(l.noiDung || "").toLowerCase();
-        if (desc.includes("nộp muộn điểm cờ đỏ") || desc.includes("không báo điểm") || desc.includes("nộp sổ cờ đỏ, điểm muộn")) {
+        if (desc.includes("nộp muộn điểm cờ đỏ") || desc.includes("nộp muộn sau 23h") || desc.includes("nộp sổ cờ đỏ, điểm muộn")) {
           return true;
         }
       }
@@ -1071,10 +1071,14 @@
     const cls = String(lop || "").trim().toUpperCase();
     const logs = cLogs || [];
     const cdLogs = logs.filter(l => l.nguon === "Cờ đỏ");
-    const lateLogs = logs.filter(l =>
-      (l.nguon === "Điểm trừ" || l.nguon === "Không báo điểm") &&
-      (String(l.noiDung || "").toLowerCase().includes("nộp muộn") || String(l.noiDung || "").toLowerCase().includes("không báo điểm"))
-    );
+    const lateLogs = logs.filter(l => {
+      const desc = String(l.noiDung || "").toLowerCase();
+      if (l.nguon === "Không báo điểm" && !desc.includes("nộp muộn")) return true;
+      if (l.nguon === "Điểm trừ") {
+        return desc.includes("nộp muộn điểm cờ đỏ") || desc.includes("nộp muộn sau 23h") || desc.includes("nộp sổ cờ đỏ, điểm muộn");
+      }
+      return false;
+    });
 
     let stamp = getServerSubmitStamp(w, cls, "CD") || getLocalSubmitStamp(w, cls, "CD");
     if (!stamp) {
