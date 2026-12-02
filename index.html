@@ -372,6 +372,37 @@
         <button class="btn-primary" id="btnSave" onclick="saveEntry()" style="flex:1;">💾 Lưu vào hệ thống</button>
         <button class="btn-secondary" id="btnCancelEdit" onclick="cancelEdit()" style="display:none;">Hủy sửa</button>
       </div>
+      <div style="margin-top:14px; padding-top:14px; border-top:1.5px dashed #cbd5e1;">
+        <div style="font-weight:800; font-size:14px; color:#7f1d1d; margin-bottom:6px;">
+          ⚡ Nhập nhanh hàng loạt (1 lớp — nhiều học sinh — nhiều lỗi: 1 lần dán đẩy hết lên App & Sheet)
+        </div>
+        <div style="font-size:12.5px; color:#475569; margin-bottom:8px;">
+          Dán trực tiếp từ Zalo, Word hoặc Excel (mỗi dòng 1 học sinh, không cần gõ điểm trừ). Hỗ trợ mọi kiểu viết tự nhiên:
+          <br>• <i>Nguyễn Văn A - sử dụng điện thoại</i> &nbsp;|&nbsp; <i>Trần Thị B: đi muộn, sai đồng phục</i> (tự tách 2 lỗi) &nbsp;|&nbsp; <i>Lê Văn C | không mũ bảo hiểm</i>
+        </div>
+        <textarea id="inBulkLines" rows="5" class="w-100" oninput="previewBulkEntries()" placeholder="1. Nguyễn Văn A - sử dụng điện thoại&#10;2. Trần Thị B: đi muộn, sai đồng phục&#10;3. Lê Văn C - không mũ bảo hiểm&#10;4. Phạm Thị D - vi phạm thẻ HS"></textarea>
+        <div id="bulkPreviewBox" style="display:none; margin-top:8px; background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:10px;">
+          <div id="bulkPreviewSummary" style="font-weight:700; font-size:13px; color:#0f172a; margin-bottom:6px;"></div>
+          <div style="overflow-x:auto;">
+            <table class="rank-table" style="font-size:12.5px;">
+              <thead>
+                <tr>
+                  <th style="width:6%">STT</th>
+                  <th style="width:26%; text-align:left;">Học sinh</th>
+                  <th style="width:46%; text-align:left;">Lỗi tự nhận diện</th>
+                  <th style="width:22%">Mức trừ tự động</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyBulkPreview"></tbody>
+            </table>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+          <button type="button" class="btn-success" id="btnSaveBulk" onclick="saveBulkEntries()" style="flex:1;">⚡ Xác nhận đẩy tất cả lỗi lên App & Sheet (lớp <span id="lblBulkLop">10A1</span>)</button>
+          <button type="button" class="btn-ref" onclick="fillBulkSample()">📋 Điền mẫu thử</button>
+          <button type="button" class="btn-secondary" onclick="clearBulkBox()">🗑️ Xóa ô dán</button>
+        </div>
+      </div>
     </div>
 
     <div style="font-weight:700; margin-bottom:8px;">Danh sách toàn bộ điểm của lớp <span id="lblCurLop" style="color:var(--primary);">10A1</span> trong <span id="lblCurWeek">Tuần 12</span> (bấm <b>Sửa</b> để đính chính):</div>
@@ -1529,6 +1560,8 @@
     const tuan = Number(document.getElementById('selWeek').value || getDefaultReportWeek());
     const lop = document.getElementById('inLop').value;
     document.getElementById('lblCurLop').innerText = lop;
+    const elBulkLop = document.getElementById('lblBulkLop');
+    if (elBulkLop) elBulkLop.innerText = lop;
     document.getElementById('lblCurWeek').innerText = `Tuần ${tuan}`;
 
     const list = (STATE.logs || []).filter(l => Number(l.tuan) === tuan && String(l.lop || "").trim().toUpperCase() === lop);
@@ -1613,6 +1646,237 @@
         </td>
       </tr>
     `).join('');
+  }
+
+  function fillBulkSample() {
+    const el = document.getElementById('inBulkLines');
+    if (el) {
+      el.value = "1. Nguyễn Văn A - sử dụng điện thoại\n2. Trần Thị B: đi muộn, sai đồng phục\n3. Lê Văn C - không mũ bảo hiểm\n4. Phạm Thị D - vi phạm thẻ HS";
+      previewBulkEntries();
+    }
+  }
+
+  function clearBulkBox() {
+    const el = document.getElementById('inBulkLines');
+    if (el) el.value = "";
+    const box = document.getElementById('bulkPreviewBox');
+    if (box) box.style.display = "none";
+  }
+
+  function inferPointsFromViolationText(text) {
+    const raw = String(text || "").trim();
+    const low = raw.toLowerCase();
+
+    const mPts = low.match(/([+-]?\d+(?:[.,]\d+)?)\s*đ/);
+    if (mPts && mPts[1]) {
+      const val = Number(mPts[1].replace(",", "."));
+      if (!isNaN(val) && val !== 0) return val;
+    }
+
+    const minusPresets = PRESETS["Điểm trừ"] || [];
+    for (const p of minusPresets) {
+      const cleanLabel = String(p.label || "").replace(/\s*\([^)]*\)$/, "").trim().toLowerCase();
+      if (!cleanLabel) continue;
+      if (low === cleanLabel || cleanLabel.includes(low) || low.includes(cleanLabel)) {
+        return Number(p.pts);
+      }
+      const tokens = cleanLabel.split(/[-–—:;()/,]+/).map(t => t.trim()).filter(t => t.length >= 4);
+      if (tokens.some(tk => low.includes(tk))) {
+        return Number(p.pts);
+      }
+    }
+
+    if (low.includes("đánh nhau") || low.includes("thuốc lá điện tử") || low.includes("cả chi đoàn không nộp")) return -5;
+    if (low.includes("thuốc lá")) return -3;
+    if (low.includes("mũ bảo hiểm") || low.includes("mô tô") || low.includes("không hợp tác") || low.includes("video") || low.includes("hình ảnh cá nhân")) return -2;
+    if (low.includes("điện thoại") || low.includes("nghỉ học không phép") || low.includes("báo cáo sai") || low.includes("nộp sổ") || low.includes("muộn sổ") || low.includes("gian lận")) return -1;
+    if (low.includes("giày") || low.includes("dép") || low.includes("xếp xe") || low.includes("gửi xe") || low.includes("son") || low.includes("tóc") || low.includes("móng") || low.includes("khuyên") || low.includes("bỏ giờ")) return -0.5;
+    if (low.includes("đi xe") || low.includes("đi muộn") || low.includes("sai cổng") || low.includes("đồng phục") || low.includes("đồ ăn") || low.includes("vệ sinh") || low.includes("thẻ") || low.includes("sơ vin") || low.includes("quần rách") || low.includes("ghế")) return -0.25;
+
+    return -0.25;
+  }
+
+  function parseBulkViolationLines(rawBlock, tuan, lop) {
+    const lines = String(rawBlock || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    const parsedItems = [];
+
+    for (let rawLine of lines) {
+      rawLine = rawLine.replace(/^(?:[-•*+]\s*|\d+[.)]\s*)/, "").trim();
+      if (!rawLine) continue;
+
+      let hoTenHS = "";
+      let violationPart = "";
+      let explicitPts = null;
+
+      if (rawLine.includes("\t")) {
+        const cols = rawLine.split("\t").map(s => s.trim());
+        if (cols.length >= 3) {
+          hoTenHS = cols[0];
+          violationPart = cols[1];
+          const p = Number(String(cols[2]).replace(",", ".").replace("đ", "").trim());
+          if (!isNaN(p) && p !== 0) explicitPts = p;
+        } else if (cols.length === 2) {
+          const p = Number(String(cols[1]).replace(",", ".").replace("đ", "").trim());
+          if (!isNaN(p) && p !== 0) {
+            violationPart = cols[0];
+            explicitPts = p;
+          } else {
+            hoTenHS = cols[0];
+            violationPart = cols[1];
+          }
+        } else {
+          violationPart = cols[0];
+        }
+      } else if (rawLine.includes("|")) {
+        const cols = rawLine.split("|").map(s => s.trim());
+        if (cols.length >= 3) {
+          hoTenHS = cols[0];
+          violationPart = cols[1];
+          const p = Number(String(cols[2]).replace(",", ".").replace("đ", "").trim());
+          if (!isNaN(p) && p !== 0) explicitPts = p;
+        } else if (cols.length === 2) {
+          const p = Number(String(cols[1]).replace(",", ".").replace("đ", "").trim());
+          if (!isNaN(p) && p !== 0) {
+            violationPart = cols[0];
+            explicitPts = p;
+          } else {
+            hoTenHS = cols[0];
+            violationPart = cols[1];
+          }
+        } else {
+          violationPart = cols[0];
+        }
+      } else {
+        const mColon = rawLine.match(/^([^:–—-]+?)\s*[:–—-]\s*(.+)$/);
+        const mParen = !mColon ? rawLine.match(/^([^(]+?)\s*\(([^)]+)\)\s*$/) : null;
+        if (mColon) {
+          const left = mColon[1].trim();
+          const right = mColon[2].trim();
+          const pRight = Number(right.replace(",", ".").replace("đ", "").trim());
+          if (!isNaN(pRight) && pRight !== 0) {
+            violationPart = left;
+            explicitPts = pRight;
+          } else {
+            hoTenHS = left;
+            violationPart = right;
+          }
+        } else if (mParen) {
+          hoTenHS = mParen[1].trim();
+          violationPart = mParen[2].trim();
+        } else {
+          violationPart = rawLine;
+        }
+      }
+
+      if (!violationPart) continue;
+
+      const subViolations = (explicitPts === null && /[;,]/.test(violationPart))
+        ? violationPart.split(/[;,]+/).map(x => x.trim()).filter(Boolean)
+        : [violationPart];
+
+      for (const vText of subViolations) {
+        const ptsRaw = (explicitPts !== null && !isNaN(explicitPts) && explicitPts !== 0)
+          ? explicitPts
+          : inferPointsFromViolationText(vText);
+        const nguon = ptsRaw > 0 ? "Điểm cộng" : "Điểm trừ";
+        const diemDonVi = nguon === "Điểm cộng" ? Math.abs(ptsRaw) : -Math.abs(ptsRaw);
+        const noiDungClean = vText.charAt(0).toUpperCase() + vText.slice(1);
+        parsedItems.push({
+          tuan,
+          lop,
+          nguon,
+          hoTenHS,
+          noiDung: noiDungClean,
+          soLuong: 1,
+          diemDonVi
+        });
+      }
+    }
+    return parsedItems;
+  }
+
+  function previewBulkEntries() {
+    const rawBlock = String(document.getElementById('inBulkLines').value || "").trim();
+    const box = document.getElementById('bulkPreviewBox');
+    const tbody = document.getElementById('tbodyBulkPreview');
+    const sumEl = document.getElementById('bulkPreviewSummary');
+    if (!box || !tbody || !sumEl) return;
+
+    if (!rawBlock) {
+      box.style.display = "none";
+      return;
+    }
+
+    const tuan = Number(document.getElementById('selWeek').value || getDefaultReportWeek());
+    const lop = String(document.getElementById('inLop').value || "").trim().toUpperCase();
+    const items = parseBulkViolationLines(rawBlock, tuan, lop);
+
+    if (!items.length) {
+      box.style.display = "none";
+      return;
+    }
+
+    const totalDelta = Number(items.reduce((s, it) => s + Number(it.diemDonVi || 0), 0).toFixed(2));
+    sumEl.innerHTML = `📋 Hệ thống nhận diện được <b>${items.length} lỗi</b> cho lớp <b>${lop}</b> (Tuần ${tuan}) • Tổng điều chỉnh: <b style="color:${totalDelta < 0 ? '#b91c1c' : '#15803d'};">${totalDelta > 0 ? '+' + totalDelta : totalDelta}đ</b>`;
+
+    const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    tbody.innerHTML = items.map((it, idx) => `
+      <tr>
+        <td>${idx + 1}</td>
+        <td style="text-align:left; font-weight:600;">${esc(it.hoTenHS || "(Cả lớp)")}</td>
+        <td style="text-align:left;">${esc(it.noiDung)}</td>
+        <td style="font-weight:700; color:${it.diemDonVi < 0 ? '#b91c1c' : '#15803d'};">${it.diemDonVi > 0 ? '+' + it.diemDonVi : it.diemDonVi}đ</td>
+      </tr>
+    `).join('');
+    box.style.display = "block";
+  }
+
+  async function saveBulkEntries() {
+    if (!ADMIN_UNLOCKED) return alert("Vui lòng mở khóa Quản trị trước!");
+    const rawBlock = String(document.getElementById('inBulkLines').value || "").trim();
+    if (!rawBlock) return alert("Vui lòng dán danh sách lỗi của học sinh (mỗi dòng 1 học sinh/lỗi)!");
+
+    const tuan = Number(document.getElementById('selWeek').value || getDefaultReportWeek());
+    const defW = getDefaultReportWeek();
+    const lop = String(document.getElementById('inLop').value || "").trim().toUpperCase();
+
+    const parsedItems = parseBulkViolationLines(rawBlock, tuan, lop);
+    if (!parsedItems.length) return alert("Không đọc được dòng lỗi hợp lệ nào!");
+
+    if (tuan !== defW) {
+      const okW = confirm(`⚠️ Bạn đang nhập ${parsedItems.length} mục cho lớp ${lop} vào TUẦN ${tuan} (khác tuần báo điểm hiện hành Tuần ${defW}). Bấm OK để tiếp tục.`);
+      if (!okW) return;
+    }
+
+    const totalDelta = Number(parsedItems.reduce((s, it) => s + Number(it.diemDonVi || 0), 0).toFixed(2));
+    const okConfirm = confirm(
+      `Xác nhận đẩy ${parsedItems.length} lỗi của lớp ${lop} (Tuần ${tuan}) lên App & Google Sheets?\n` +
+      `Tổng điểm trừ/cộng: ${totalDelta > 0 ? '+' + totalDelta : totalDelta}đ`
+    );
+    if (!okConfirm) return;
+
+    const btnBulk = document.getElementById('btnSaveBulk');
+    if (btnBulk) { btnBulk.disabled = true; btnBulk.innerText = `⏳ Đang đẩy ${parsedItems.length} lỗi lên App & Sheet...`; }
+
+    let okCount = 0;
+    try {
+      const batchRes = await postApi({ action: "addBulkEntries", items: parsedItems });
+      if (batchRes && batchRes.success && Number(batchRes.savedCount) > 0) {
+        okCount = Number(batchRes.savedCount);
+      } else {
+        for (const item of parsedItems) {
+          const res = await postApi({ action: "addEntry", ...item });
+          if (res && res.success) okCount++;
+        }
+      }
+      clearBulkBox();
+      await loadData(false);
+      alert(`✅ Đã ghi nhận ${okCount}/${parsedItems.length} lỗi của lớp ${lop} (Tuần ${tuan}) lên App và Google Sheets!`);
+    } catch (e) {
+      alert("Lỗi khi lưu hàng loạt: " + e.message);
+    } finally {
+      if (btnBulk) { btnBulk.disabled = false; btnBulk.innerHTML = `⚡ Xác nhận đẩy tất cả lỗi lên App & Sheet (lớp <span id="lblBulkLop">${lop}</span>)`; }
+    }
   }
 
   async function saveEntry() {
